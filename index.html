@@ -87,6 +87,10 @@
                     <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-amber-400"></i>
                     <span>Data Explorer</span>
                 </button>
+                <button id="nav-admin" onclick="navigateTo('admin')" class="hidden px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-emerald-300 hover:text-white flex items-center gap-1.5">
+                    <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Map Editor</span>
+                </button>
             </nav>
         </div>
     </header>
@@ -198,20 +202,20 @@
                 <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 sm:p-6 space-y-2.5">
                     <div class="flex items-center gap-2.5 text-indigo-400 font-semibold text-sm">
                         <i data-lucide="ticket" class="w-4 h-4"></i>
-                        <span>How Ticket Validation & Single-Report Enforcement Work</span>
+                        <span>Vendor Ticket Format Validation & Single-Report Lock</span>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        Ticket databases are privately held by ticketing providers (e.g., Ticketmaster, DICE, See Tickets). SafeStage validates tickets via <strong>format verification & cryptographic HMAC/partner token proofs</strong> without storing your identity. To prevent brigading, the system hashes <code class="text-indigo-300 font-mono text-xs">EventID + TicketCode</code> and enforces a strict <strong>1 report per ticket per event</strong> limit.
+                        Because ticketing databases are private, SafeStage validates real-world vendor formats (<strong>Ticketmaster, DICE, Eventbrite, AXS, See Tickets</strong>) and computes a one-way cryptographic hash of <code class="text-indigo-300 font-mono text-xs">Band + Date + Venue + Ticket</code> to enforce <strong>1 report per ticket per event</strong> without storing your identity.
                     </p>
                 </div>
 
                 <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 sm:p-6 space-y-2.5">
                     <div class="flex items-center gap-2.5 text-emerald-400 font-semibold text-sm">
                         <i data-lucide="map" class="w-4 h-4"></i>
-                        <span>How Unique Venue Floor Plans Are Sourced</span>
+                        <span>Public MusicBrainz Lookup & Venue Floor Plans</span>
                     </div>
                     <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        There is no single open global database of venue blueprints. SafeStage combines <strong>public fire-exit & seating maps</strong> (e.g., O2 Academy Brixton's sloped fan stalls, Albert Hall's chapel gallery, Electric Ballroom's mezzanine) with a <strong>Community Schematic Builder</strong> for independent grassroots venues.
+                        Band and venue names autocomplete directly from the open <strong>MusicBrainz</strong> database. If an architectural floor map exists for the venue, you can pin the exact spot; if not, SafeStage switches automatically to a structured <strong>text location description</strong>.
                     </p>
                 </div>
             </div>
@@ -233,7 +237,7 @@
                     
                     <div id="step-ind-2" class="flex items-center gap-2.5 opacity-50">
                         <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-semibold text-sm flex items-center justify-center">2</div>
-                        <span class="text-xs sm:text-sm font-medium text-slate-300">Venue Floor Map</span>
+                        <span class="text-xs sm:text-sm font-medium text-slate-300">Venue Location</span>
                     </div>
                     <div id="step-line-2" class="flex-1 h-0.5 mx-2 sm:mx-4 bg-slate-800 transition-colors"></div>
                     
@@ -244,50 +248,110 @@
                 </div>
             </div>
 
-            <!-- STEP 1: EVENT SELECTION + TICKET VERIFICATION (1 REPORT PER TICKET PER EVENT) -->
+            <!-- STEP 1: SPLIT EVENT FIELDS (BAND, DATE, VENUE) + VENDOR TICKET FORMAT VALIDATION -->
             <div id="report-step-1" class="max-w-2xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
                 <div class="space-y-1.5">
                     <div class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-indigo-400">
                         <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-                        <span>Step 1 of 3 • Single-Use Event Ticket Gate</span>
+                        <span>Step 1 of 3 • Event Details & Vendor Ticket Validation</span>
                     </div>
-                    <h2 class="text-2xl font-bold text-white">Select Event & Verify Ticket</h2>
+                    <h2 class="text-2xl font-bold text-white">Enter Event & Verify Ticket Format</h2>
                     <p class="text-sm text-slate-400">
-                        Only <strong>one report is permitted per ticket for a given event</strong>. Your ticket reference is one-way hashed to check eligibility and immediately discarded.
+                        Only <strong>one report is permitted per ticket for a given show</strong>. Your ticket reference is validated against vendor format rules, hashed, and immediately discarded.
                     </p>
                 </div>
 
                 <div class="space-y-5">
-                    <!-- Event / Band + Venue Dropdown -->
-                    <div class="space-y-2">
-                        <label for="event-select" class="block text-sm font-medium text-slate-200">
-                            Event (Band / Artist & Venue)
-                        </label>
-                        <div class="relative">
-                            <select id="event-select" onchange="handleReportEventChange()" class="w-full appearance-none rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-white px-4 py-3.5 pr-10 text-sm outline-none transition-all">
-                                <!-- Populated dynamically from state.events -->
-                            </select>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        </div>
-                        <p id="selected-event-meta" class="text-xs text-slate-400 flex items-center gap-2 pt-0.5"></p>
-                    </div>
-
-                    <!-- Ticket Number Input + Demo Ticket Helper -->
-                    <div class="space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label for="ticket-input" class="block text-sm font-medium text-slate-200">
-                                Ticket Reference / Barcode Number
+                    <!-- 1A. BAND (HEADLINER) WITH MUSICBRAINZ AUTOCOMPLETE -->
+                    <div class="space-y-1.5 relative">
+                        <div class="flex items-center justify-between">
+                            <label for="band-input" class="block text-sm font-medium text-slate-200">
+                                Band / Headliner <span class="text-rose-400">*</span>
                             </label>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="fillDemoTicket(0)" class="text-xs font-medium text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/25 px-2.5 py-1 rounded-lg transition-colors">
-                                    Demo Ticket #1
-                                </button>
-                                <button type="button" onclick="fillDemoTicket(1)" class="text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg transition-colors">
-                                    Demo Ticket #2
-                                </button>
+                            <span class="text-[11px] text-slate-400 flex items-center gap-1">
+                                <i data-lucide="database" class="w-3 h-3 text-indigo-400"></i>
+                                <span>MusicBrainz Autocomplete</span>
+                            </span>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="band-input" autocomplete="off" oninput="handleBandSearchInput(this.value)" onfocus="handleBandSearchInput(this.value)" placeholder="Start typing artist name (e.g. Fontaines D.C., IDLES, Chappell Roan)..." class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-white placeholder:text-slate-600 px-4 py-3 pr-10 text-sm outline-none transition-all">
+                            <div id="band-spinner" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-indigo-400">
+                                <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
                             </div>
                         </div>
-                        <input type="text" id="ticket-input" placeholder="e.g. TM-9482-BRX01" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-white font-mono uppercase placeholder:normal-case placeholder:font-sans placeholder:text-slate-600 px-4 py-3.5 text-sm sm:text-base outline-none transition-all">
+                        <!-- Autocomplete Dropdown -->
+                        <div id="band-autocomplete-list" class="hidden absolute z-30 left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl bg-slate-950 border border-slate-700 shadow-2xl divide-y divide-slate-800/80"></div>
+                    </div>
+
+                    <!-- 1B. DATE (CALENDAR) & 1C. VENUE (MUSICBRAINZ + MAPPED VENUES) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Date Calendar Picker -->
+                        <div class="space-y-1.5">
+                            <label for="event-date-input" class="block text-sm font-medium text-slate-200">
+                                Event Date <span class="text-rose-400">*</span>
+                            </label>
+                            <input type="date" id="event-date-input" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-white px-4 py-3 text-sm outline-none transition-all [color-scheme:dark]">
+                        </div>
+
+                        <!-- Venue Autocomplete -->
+                        <div class="space-y-1.5 relative">
+                            <div class="flex items-center justify-between">
+                                <label for="venue-input" class="block text-sm font-medium text-slate-200">
+                                    Venue <span class="text-rose-400">*</span>
+                                </label>
+                                <span id="venue-map-status-pill" class="text-[11px] text-slate-400">Public DB + Maps</span>
+                            </div>
+                            <div class="relative">
+                                <input type="text" id="venue-input" autocomplete="off" oninput="handleVenueSearchInput(this.value)" onfocus="handleVenueSearchInput(this.value)" placeholder="Search venue (e.g. O2 Academy Brixton)..." class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-white placeholder:text-slate-600 px-4 py-3 pr-10 text-sm outline-none transition-all">
+                                <div id="venue-spinner" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-indigo-400">
+                                    <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+                                </div>
+                            </div>
+                            <!-- Venue Autocomplete Dropdown -->
+                            <div id="venue-autocomplete-list" class="hidden absolute z-30 left-0 right-0 mt-1 max-h-64 overflow-y-auto rounded-xl bg-slate-950 border border-slate-700 shadow-2xl divide-y divide-slate-800/80"></div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Venue Map Availability Banner -->
+                    <div id="venue-availability-banner" class="hidden rounded-xl px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 border"></div>
+
+                    <!-- 1D. VENDOR-SPECIFIC TICKET VALIDATION -->
+                    <div class="pt-2 border-t border-slate-800/80 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <label for="ticket-vendor-select" class="block text-sm font-medium text-slate-200">
+                                Ticket Vendor & Reference Number <span class="text-rose-400">*</span>
+                            </label>
+                            <button type="button" onclick="fillVendorDemoTicket()" class="self-start sm:self-auto text-xs font-medium text-indigo-400 hover:text-indigo-300 bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/25 px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1">
+                                <i data-lucide="sparkles" class="w-3 h-3"></i>
+                                <span>Fill Valid Demo Ticket</span>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <!-- Vendor Selector -->
+                            <div class="relative">
+                                <select id="ticket-vendor-select" onchange="handleVendorChange()" class="w-full appearance-none rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-white px-3.5 py-3 pr-8 text-sm outline-none">
+                                    <option value="auto">Auto-Detect Vendor</option>
+                                    <option value="ticketmaster">Ticketmaster</option>
+                                    <option value="dice">DICE</option>
+                                    <option value="eventbrite">Eventbrite</option>
+                                    <option value="axs">AXS</option>
+                                    <option value="seetickets">See Tickets</option>
+                                </select>
+                                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                            </div>
+
+                            <!-- Ticket Number Input -->
+                            <div class="sm:col-span-2 relative">
+                                <input type="text" id="ticket-input" oninput="validateTicketFormatLive()" placeholder="e.g. 14-89241/UK1 or DICE-8841-K9P2" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 text-white font-mono uppercase placeholder:normal-case placeholder:font-sans placeholder:text-slate-600 px-4 py-3 pr-10 text-sm outline-none transition-all">
+                                <span id="ticket-live-icon" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2"></span>
+                            </div>
+                        </div>
+
+                        <!-- Live Vendor Format Guidance -->
+                        <div id="ticket-format-hint" class="text-xs text-slate-400 flex items-center justify-between gap-2 px-1">
+                            <span>Accepted formats: Ticketmaster (<code class="text-slate-300">14-89241/UK1</code>), DICE (<code class="text-slate-300">DICE-8841-K9P2</code>), Eventbrite (9–11 digits), AXS, See Tickets</span>
+                        </div>
                         
                         <!-- Validation / Duplicate Ticket Error Banner -->
                         <div id="ticket-error-box" class="hidden rounded-xl bg-rose-950/60 border border-rose-500/40 p-3.5 text-xs text-rose-200 flex items-start gap-2.5">
@@ -306,19 +370,19 @@
 
                     <!-- Validate Button -->
                     <button onclick="verifyTicketEligibility()" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-950/50 transition-all flex items-center justify-center gap-2">
-                        <span>Verify Ticket & Open Venue Floor Plan</span>
+                        <span>Verify Ticket & Continue to Venue Location</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
                 </div>
             </div>
 
-            <!-- STEP 2: UNIQUE VENUE FLOOR PLAN PINPOINTING -->
+            <!-- STEP 2: VENUE FLOOR PLAN PINPOINTING OR TEXT FALLBACK -->
             <div id="report-step-2" class="hidden max-w-5xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5">
                     <div>
                         <div class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1">
                             <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-                            <span>Single-Use Ticket Verified • 1 Report Reserved</span>
+                            <span id="step2-verified-badge">Vendor Ticket Verified • Single-Use Hash Reserved</span>
                         </div>
                         <h2 id="step2-venue-title" class="text-xl sm:text-2xl font-bold text-white">Pinpoint Location on Floor Plan</h2>
                         <p id="step2-venue-subtitle" class="text-sm text-slate-400 mt-0.5">
@@ -331,7 +395,8 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                <!-- MODE 2A: INTERACTIVE FLOOR MAP (When Venue Map Exists) -->
+                <div id="step2-mapped-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
                     <!-- Unique Venue SVG Map Container -->
                     <div class="lg:col-span-2 bg-slate-950 border border-slate-800 rounded-2xl p-3 sm:p-4 space-y-2.5">
                         <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
@@ -344,7 +409,7 @@
 
                         <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#0b1120] border border-slate-800/90">
                             <svg id="report-floor-svg" viewBox="0 0 800 600" class="w-full h-full venue-svg cursor-crosshair" onclick="handleMapClick(event)">
-                                <!-- Venue-specific floor plan injected dynamically by renderVenueFloorPlanSVG() -->
+                                <!-- Venue-specific floor plan injected dynamically -->
                             </svg>
                         </div>
                     </div>
@@ -373,6 +438,49 @@
 
                         <button id="confirm-pin-btn" disabled onclick="goToReportStep(3)" class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed hover:bg-indigo-500 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
                             <span>Confirm Pin Location</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MODE 2B: FALLBACK TEXT LOCATION DESCRIPTION (When No Venue Map Exists) -->
+                <div id="step2-unmapped-container" class="hidden max-w-2xl mx-auto space-y-5">
+                    <div class="rounded-2xl bg-amber-950/30 border border-amber-500/35 p-4 sm:p-5 flex items-start gap-3.5">
+                        <div class="p-2 rounded-xl bg-amber-500/15 text-amber-400 shrink-0 mt-0.5">
+                            <i data-lucide="map-pin-off" class="w-5 h-5"></i>
+                        </div>
+                        <div class="space-y-1">
+                            <h3 class="text-sm sm:text-base font-bold text-amber-200">No Venue Floor Map Available Yet</h3>
+                            <p class="text-xs sm:text-sm text-amber-100/80 leading-relaxed">
+                                SafeStage does not yet have an architectural floor plan for <strong id="unmapped-venue-name-label" class="text-white">this venue</strong>. Instead, please select a general area tag and describe where inside the venue the incident occurred.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 sm:p-6 space-y-5">
+                        <!-- Quick General Area Tags -->
+                        <div class="space-y-2">
+                            <label class="block text-sm font-medium text-slate-200">General Venue Area <span class="text-rose-400">*</span></label>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                <button type="button" onclick="selectUnmappedAreaTag(this, 'Front Pit / Near Stage')" class="unmapped-tag-btn text-left px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 text-xs font-medium text-slate-200 transition-all">Front Pit / Near Stage</button>
+                                <button type="button" onclick="selectUnmappedAreaTag(this, 'Main Standing / Floor')" class="unmapped-tag-btn text-left px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 text-xs font-medium text-slate-200 transition-all">Main Standing / Floor</button>
+                                <button type="button" onclick="selectUnmappedAreaTag(this, 'Main Bar / Serving Area')" class="unmapped-tag-btn text-left px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 text-xs font-medium text-slate-200 transition-all">Main Bar / Serving Area</button>
+                                <button type="button" onclick="selectUnmappedAreaTag(this, 'Restrooms / Corridor')" class="unmapped-tag-btn text-left px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 text-xs font-medium text-slate-200 transition-all">Restrooms / Corridor</button>
+                                <button type="button" onclick="selectUnmappedAreaTag(this, 'Balcony / Upper Tier')" class="unmapped-tag-btn text-left px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 text-xs font-medium text-slate-200 transition-all">Balcony / Upper Tier</button>
+                                <button type="button" onclick="selectUnmappedAreaTag(this, 'Entrance / Merch / Exit')" class="unmapped-tag-btn text-left px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-600 text-xs font-medium text-slate-200 transition-all">Entrance / Merch / Exit</button>
+                            </div>
+                        </div>
+
+                        <!-- Free-Text Location Description -->
+                        <div class="space-y-2">
+                            <label for="unmapped-location-text" class="block text-sm font-medium text-slate-200">
+                                Detailed Text Location Description <span class="text-rose-400">*</span>
+                            </label>
+                            <textarea id="unmapped-location-text" rows="3" placeholder="e.g. Back left corner near the side bar counter, beside the emergency exit stairs..." class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 text-white placeholder:text-slate-600 p-3.5 text-sm outline-none"></textarea>
+                        </div>
+
+                        <button type="button" onclick="confirmUnmappedTextLocation()" class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                            <span>Confirm Text Location</span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -595,10 +703,19 @@
                     </div>
 
                     <!-- Unique Venue Floor Plan + Heatmap Overlay -->
-                    <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-800">
+                    <div id="explorer-mapped-svg-wrap" class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-800">
                         <svg id="explorer-floor-svg" viewBox="0 0 800 600" class="w-full h-full">
                             <!-- Populated dynamically with unique venue architecture + filtered heat pins -->
                         </svg>
+                    </div>
+
+                    <!-- Unmapped Venue Text Locations List (Shown when selected venue has no floor map) -->
+                    <div id="explorer-unmapped-list-wrap" class="hidden rounded-2xl bg-slate-950 border border-slate-800 p-5 space-y-3">
+                        <div class="flex items-center gap-2 text-xs text-amber-300 font-semibold">
+                            <i data-lucide="map-pin-off" class="w-4 h-4"></i>
+                            <span>No Floor Map Yet — Showing User-Submitted Text Location Descriptions</span>
+                        </div>
+                        <div id="explorer-unmapped-text-cards" class="space-y-2.5 max-h-80 overflow-y-auto"></div>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 pt-1">
@@ -669,7 +786,166 @@
             </div>
         </section>
 
+        <!-- ========================================== -->
+        <!-- VIEW 4: SECRET ADMIN VENUE MAP EDITOR      -->
+        <!-- ========================================== -->
+        <section id="view-admin" class="hidden animate-fade-in space-y-6">
+            <div class="bg-slate-900 border border-emerald-500/30 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                        <span>Authenticated Admin Session</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white">Venue Floor Map Editor</h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+                        Create or edit interactive architectural floor plans. Published maps immediately become available to reporters and in the Data Explorer.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 self-start sm:self-center">
+                    <button onclick="exportCustomVenuesJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Export JSON</span>
+                    </button>
+                    <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/30 text-xs font-medium text-rose-200 flex items-center gap-1.5">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+                <!-- Left Column: Venue Metadata & Zone Builder Controls -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 space-y-5">
+                    <div class="space-y-3 border-b border-slate-800 pb-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">1. Venue Details</span>
+                            <button type="button" onclick="resetAdminEditorCanvas()" class="text-xs text-indigo-400 hover:text-indigo-300">+ New Blank Map</button>
+                        </div>
+
+                        <!-- Load existing custom venue to edit -->
+                        <div class="space-y-1">
+                            <label for="admin-existing-venue-select" class="block text-xs text-slate-400">Load Custom Venue to Edit</label>
+                            <select id="admin-existing-venue-select" onchange="loadCustomVenueIntoEditor(this.value)" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-white px-3 py-2 text-xs outline-none">
+                                <option value="">-- Create New Venue Map --</option>
+                            </select>
+                        </div>
+
+                        <div class="space-y-1 relative">
+                            <label for="admin-venue-name" class="block text-xs font-medium text-slate-300">Venue Name (with City) <span class="text-rose-400">*</span></label>
+                            <input type="text" id="admin-venue-name" oninput="handleAdminVenueSearch(this.value)" placeholder="e.g. Barrowland Ballroom (Glasgow)" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-white px-3.5 py-2.5 text-sm outline-none">
+                            <div id="admin-venue-suggestions" class="hidden absolute z-30 left-0 right-0 mt-1 max-h-48 overflow-y-auto rounded-xl bg-slate-950 border border-slate-700 shadow-2xl divide-y divide-slate-800"></div>
+                        </div>
+
+                        <div class="space-y-1">
+                            <label for="admin-arch-note" class="block text-xs font-medium text-slate-300">Architectural Summary</label>
+                            <input type="text" id="admin-arch-note" placeholder="e.g. Sprung dancefloor, rear U-bar & side merch booth" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-white px-3.5 py-2 text-xs outline-none">
+                        </div>
+                    </div>
+
+                    <!-- 2. Add Zone Tool -->
+                    <div class="space-y-3 border-b border-slate-800 pb-4">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">2. Add Architectural Zone</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" id="admin-new-zone-label" placeholder="Zone Name (e.g. Main Bar)" class="col-span-2 rounded-xl bg-slate-950 border border-slate-700 text-white px-3 py-2 text-xs outline-none">
+                            <select id="admin-new-zone-type" class="rounded-xl bg-slate-950 border border-slate-700 text-white px-2.5 py-2 text-xs outline-none">
+                                <option value="stage">Stage (Indigo)</option>
+                                <option value="floor">Standing / Pit (Violet)</option>
+                                <option value="bar">Bar / Drinks (Teal)</option>
+                                <option value="balcony">Balcony / VIP (Orange)</option>
+                                <option value="amenity">Restrooms / Exit (Slate)</option>
+                            </select>
+                            <button type="button" onclick="adminAddZone()" class="rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs px-3 py-2 flex items-center justify-center gap-1.5">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                <span>Add Zone</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. Selected Zone Inspector (Position & Dimensions) -->
+                    <div id="admin-zone-inspector" class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">3. Selected Zone Geometry</span>
+                            <button type="button" id="admin-delete-zone-btn" onclick="adminDeleteSelectedZone()" class="hidden text-xs text-rose-400 hover:text-rose-300">Delete Zone</button>
+                        </div>
+                        <p id="admin-no-zone-msg" class="text-xs text-slate-500">Click any zone on the canvas to drag, resize, or rename it.</p>
+                        
+                        <div id="admin-zone-controls" class="hidden space-y-2.5">
+                            <input type="text" id="admin-edit-label" oninput="adminUpdateSelectedZone()" class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-3 py-1.5 text-xs outline-none">
+                            <div class="grid grid-cols-2 gap-2 text-xs">
+                                <label class="space-y-1">
+                                    <span class="text-[11px] text-slate-400">X Position</span>
+                                    <input type="number" id="admin-edit-x" step="10" min="30" max="720" oninput="adminUpdateSelectedZone()" class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-2.5 py-1 font-mono">
+                                </label>
+                                <label class="space-y-1">
+                                    <span class="text-[11px] text-slate-400">Y Position</span>
+                                    <input type="number" id="admin-edit-y" step="10" min="25" max="530" oninput="adminUpdateSelectedZone()" class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-2.5 py-1 font-mono">
+                                </label>
+                                <label class="space-y-1">
+                                    <span class="text-[11px] text-slate-400">Width</span>
+                                    <input type="number" id="admin-edit-w" step="10" min="40" max="740" oninput="adminUpdateSelectedZone()" class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-2.5 py-1 font-mono">
+                                </label>
+                                <label class="space-y-1">
+                                    <span class="text-[11px] text-slate-400">Height</span>
+                                    <input type="number" id="admin-edit-h" step="10" min="35" max="540" oninput="adminUpdateSelectedZone()" class="w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-2.5 py-1 font-mono">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="saveAdminVenueMap()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-950/50 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Save & Publish Venue Map</span>
+                    </button>
+                </div>
+
+                <!-- Right Column: Interactive SVG Blueprint Canvas -->
+                <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-3">
+                    <div class="flex items-center justify-between text-xs text-slate-400">
+                        <span class="font-medium text-slate-200">Interactive Blueprint Canvas (800 × 600 Grid)</span>
+                        <span>Drag zones to reposition • Click to edit</span>
+                    </div>
+                    <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-800">
+                        <svg id="admin-editor-svg" viewBox="0 0 800 600" class="w-full h-full venue-svg"
+                             onpointermove="adminCanvasPointerMove(event)"
+                             onpointerup="adminCanvasPointerUp()"
+                             onpointerleave="adminCanvasPointerUp()">
+                            <!-- Rendered dynamically by renderAdminEditorSVG() -->
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
     </main>
+
+    <!-- Admin Login Modal (Triggered discreetly from Footer) -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-5 animate-fade-in">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 text-white font-bold">
+                    <i data-lucide="lock" class="w-4 h-4 text-indigo-400"></i>
+                    <span>Staff / Map Curator Access</span>
+                </div>
+                <button onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-white p-1">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAdminLoginSubmit(event)" class="space-y-4">
+                <div class="space-y-1">
+                    <label for="admin-user-input" class="block text-xs font-medium text-slate-300">Username</label>
+                    <input type="text" id="admin-user-input" required autocomplete="off" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-white px-3.5 py-2.5 text-sm outline-none">
+                </div>
+                <div class="space-y-1">
+                    <label for="admin-pass-input" class="block text-xs font-medium text-slate-300">Password</label>
+                    <input type="password" id="admin-pass-input" required class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-white px-3.5 py-2.5 text-sm outline-none">
+                </div>
+                <p id="admin-login-error" class="hidden text-xs text-rose-400">Invalid credentials.</p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all">
+                    Authenticate
+                </button>
+            </form>
+        </div>
+    </div>
 
     <!-- Footer -->
     <footer class="border-t border-slate-900 bg-slate-950 py-6 px-4 sm:px-6 mt-auto">
@@ -678,8 +954,11 @@
                 <i data-lucide="shield" class="w-4 h-4 text-indigo-500"></i>
                 <span>SafeStage • Independent Community Safety Mapping (Not Affiliated With Law Enforcement)</span>
             </div>
-            <div>
-                <span>One report per ticket per event • Raw ticket references discarded immediately</span>
+            <div class="flex items-center gap-4">
+                <span>One report per ticket per event</span>
+                <button onclick="openAdminLoginOrEditor()" class="text-slate-600 hover:text-slate-400 transition-colors">
+                    Admin Portal
+                </button>
             </div>
         </div>
     </footer>
@@ -689,9 +968,75 @@
         lucide.createIcons();
 
         // =========================================================================
-        // 1. VENUE ARCHITECTURAL DEFINITIONS (UNIQUE FLOOR PLANS PER VENUE)
+        // 1. VENDOR-SPECIFIC TICKET FORMAT VALIDATORS
         // =========================================================================
-        const VENUES = {
+        const TICKET_VENDORS = {
+            ticketmaster: {
+                id: 'ticketmaster',
+                name: 'Ticketmaster',
+                regex: /^\d{2}-[A-Z0-9]{5}\/[A-Z0-9]{3}$/,
+                formatHint: 'Format: XX-XXXXX/XXX (2 digits, hyphen, 5 alphanumeric, slash, 3 alphanumeric)',
+                demo: '14-89241/UK1'
+            },
+            dice: {
+                id: 'dice',
+                name: 'DICE',
+                regex: /^(DICE-[A-Z0-9]{4}-[A-Z0-9]{4}|(DC|DICE)[A-Z0-9]{6,8})$/,
+                formatHint: 'Format: DICE-XXXX-XXXX or 8–10 uppercase alphanumeric starting with DC/DICE',
+                demo: 'DICE-8841-K9P2'
+            },
+            eventbrite: {
+                id: 'eventbrite',
+                name: 'Eventbrite',
+                regex: /^\d{9,11}$/,
+                formatHint: 'Format: 9 to 11 numeric digits (Eventbrite Order ID)',
+                demo: '8492019482'
+            },
+            axs: {
+                id: 'axs',
+                name: 'AXS',
+                regex: /^(AXS-[A-Z0-9]{6}-[A-Z0-9]{2}|[A-Z0-9]{10,12})$/,
+                formatHint: 'Format: AXS-XXXXXX-XX or 10–12 uppercase alphanumeric characters',
+                demo: 'AXS-492018-UK'
+            },
+            seetickets: {
+                id: 'seetickets',
+                name: 'See Tickets',
+                regex: /^(SEE-\d{8}|\d{8})$/,
+                formatHint: 'Format: 8 numeric digits or SEE-XXXXXXXX',
+                demo: 'SEE-74829104'
+            }
+        };
+
+        function matchTicketAgainstVendor(rawCode, selectedVendor) {
+            const code = rawCode.trim().toUpperCase();
+            if (!code) return { valid: false, vendor: null };
+
+            if (selectedVendor !== 'auto') {
+                const v = TICKET_VENDORS[selectedVendor];
+                return { valid: v.regex.test(code), vendor: v };
+            }
+
+            for (const v of Object.values(TICKET_VENDORS)) {
+                if (v.regex.test(code)) {
+                    return { valid: true, vendor: v };
+                }
+            }
+            return { valid: false, vendor: null };
+        }
+
+        // =========================================================================
+        // 2. VENUE ARCHITECTURAL DEFINITIONS (BUILT-IN + ADMIN CUSTOM VENUES)
+        // =========================================================================
+        const ZONE_STYLES = {
+            stage:   { fill: '#1e1b4b', opacity: '0.85', stroke: '#6366f1', text: '#a5b4fc' },
+            floor:   { fill: '#312e81', opacity: '0.22', stroke: '#4f46e5', text: '#94a3b8' },
+            bar:     { fill: '#0f766e', opacity: '0.25', stroke: '#14b8a6', text: '#5eead4' },
+            balcony: { fill: '#431407', opacity: '0.32', stroke: '#f97316', text: '#fdba74' },
+            amenity: { fill: '#1e293b', opacity: '0.55', stroke: '#64748b', text: '#cbd5e1' }
+        };
+
+        const BUILTIN_VENUES = {
             brixton: {
                 id: 'brixton',
                 name: 'O2 Academy Brixton (London)',
@@ -717,38 +1062,24 @@
                 },
                 renderSVGContent() {
                     return `
-                        <!-- Outer Fan-Shaped Art Deco Walls -->
                         <path d="M 160 30 L 640 30 L 755 470 Q 400 575 45 470 Z" fill="#0f172a" stroke="#334155" stroke-width="3" />
-                        <!-- Proscenium Arch Stage -->
                         <path d="M 225 30 L 575 30 L 545 105 Q 400 125 255 105 Z" fill="#1e1b4b" stroke="#6366f1" stroke-width="2" />
                         <text x="400" y="72" text-anchor="middle" fill="#a5b4fc" font-weight="700" font-size="15" letter-spacing="3">PROSCENIUM STAGE</text>
-
-                        <!-- Fan-Shaped Sloped Stalls -->
                         <path d="M 215 120 L 585 120 L 625 355 Q 400 390 175 355 Z" fill="#312e81" fill-opacity="0.16" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="6 4" class="zone-interactive" />
                         <text x="400" y="235" text-anchor="middle" fill="#94a3b8" font-weight="600" font-size="14" letter-spacing="1.5">SLOPED FAN STALLS</text>
-
-                        <!-- Horseshoe Balcony Overhang Line -->
                         <path d="M 175 365 Q 400 405 625 365 L 650 455 Q 400 510 150 455 Z" fill="#1e293b" fill-opacity="0.45" stroke="#64748b" stroke-width="1.5" class="zone-interactive" />
                         <text x="400" y="432" text-anchor="middle" fill="#cbd5e1" font-weight="600" font-size="12" letter-spacing="1">REAR STALLS / CIRCLE OVERHANG</text>
-
-                        <!-- Sound / FOH Island -->
                         <rect x="345" y="340" width="110" height="40" rx="6" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5" />
                         <text x="400" y="364" text-anchor="middle" fill="#e2e8f0" font-family="JetBrains Mono, monospace" font-size="11">FOH MIX</text>
-
-                        <!-- West & East Angled Arcade Bars -->
                         <polygon points="150,145 198,145 162,385 88,385" fill="#0f766e" fill-opacity="0.22" stroke="#14b8a6" stroke-width="1.5" class="zone-interactive" />
                         <text x="138" y="275" text-anchor="middle" fill="#5eead4" font-weight="600" font-size="11" transform="rotate(-77 138 275)">WEST BAR</text>
-
                         <polygon points="602,145 650,145 712,385 638,385" fill="#0f766e" fill-opacity="0.22" stroke="#14b8a6" stroke-width="1.5" class="zone-interactive" />
                         <text x="662" y="275" text-anchor="middle" fill="#5eead4" font-weight="600" font-size="11" transform="rotate(77 662 275)">EAST BAR</text>
-
-                        <!-- Foyer -->
                         <path d="M 190 495 Q 400 545 610 495 L 595 555 Q 400 590 205 555 Z" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
                         <text x="400" y="538" text-anchor="middle" fill="#e2e8f0" font-weight="600" font-size="12">MAIN FOYER & EXIT DOORS</text>
                     `;
                 }
             },
-
             albert: {
                 id: 'albert',
                 name: 'Albert Hall (Manchester)',
@@ -773,40 +1104,25 @@
                 },
                 renderSVGContent() {
                     return `
-                        <!-- Rectangular Wesleyan Chapel Footprint -->
                         <rect x="70" y="25" width="660" height="550" rx="14" fill="#0f172a" stroke="#334155" stroke-width="3" />
-                        
-                        <!-- Upper Wraparound Gallery Perimeter -->
                         <path d="M 82 125 L 135 125 L 135 485 L 665 485 L 665 125 L 718 125 L 718 515 L 82 515 Z" fill="#431407" fill-opacity="0.28" stroke="#f97316" stroke-width="1.5" class="zone-interactive" />
                         <text x="108" y="310" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="600" transform="rotate(-90 108 310)">UPPER GALLERY</text>
                         <text x="692" y="310" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="600" transform="rotate(90 692 310)">UPPER GALLERY</text>
-
-                        <!-- Organ & Stage -->
                         <rect x="210" y="32" width="380" height="82" rx="8" fill="#1e1b4b" stroke="#6366f1" stroke-width="2" />
                         <text x="400" y="78" text-anchor="middle" fill="#a5b4fc" font-weight="700" font-size="14" letter-spacing="2.5">STAGE & PIPE ORGAN</text>
-
-                        <!-- Central Nave Standing Floor -->
                         <rect x="235" y="130" width="330" height="260" rx="10" fill="#312e81" fill-opacity="0.18" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="5 4" class="zone-interactive" />
                         <text x="400" y="255" text-anchor="middle" fill="#94a3b8" font-weight="600" font-size="14" letter-spacing="1.5">CENTRAL CHAPEL NAVE</text>
-
-                        <!-- West & East Side Arch Alcoves -->
                         <rect x="145" y="140" width="80" height="245" rx="8" fill="#1e293b" fill-opacity="0.5" stroke="#475569" stroke-width="1.5" class="zone-interactive" />
                         <text x="185" y="262" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(-90 185 262)">WEST ARCHES</text>
-
                         <rect x="575" y="140" width="80" height="245" rx="8" fill="#1e293b" fill-opacity="0.5" stroke="#475569" stroke-width="1.5" class="zone-interactive" />
                         <text x="615" y="262" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(90 615 262)">EAST ARCHES</text>
-
-                        <!-- Rear Nave Main Bar -->
                         <rect x="155" y="405" width="490" height="70" rx="8" fill="#0f766e" fill-opacity="0.22" stroke="#14b8a6" stroke-width="1.5" class="zone-interactive" />
                         <text x="400" y="445" text-anchor="middle" fill="#5eead4" font-weight="600" font-size="13" letter-spacing="1.5">REAR NAVE MAIN BAR</text>
-
-                        <!-- Stairwell & Exit -->
                         <rect x="220" y="522" width="360" height="44" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
                         <text x="400" y="549" text-anchor="middle" fill="#e2e8f0" font-weight="600" font-size="12">STAIRWELL & PETER ST EXIT</text>
                     `;
                 }
             },
-
             ballroom: {
                 id: 'ballroom',
                 name: 'Electric Ballroom (Camden)',
@@ -830,281 +1146,436 @@
                 },
                 renderSVGContent() {
                     return `
-                        <!-- Asymmetric Venue Outline -->
                         <rect x="45" y="25" width="710" height="550" rx="16" fill="#0f172a" stroke="#334155" stroke-width="3" />
-                        
-                        <!-- Stage (Slightly Left-Weighted) -->
                         <rect x="175" y="32" width="380" height="80" rx="8" fill="#1e1b4b" stroke="#6366f1" stroke-width="2" />
                         <text x="365" y="77" text-anchor="middle" fill="#a5b4fc" font-weight="700" font-size="15" letter-spacing="2.5">MAIN STAGE</text>
-
-                        <!-- Long West Bar -->
                         <rect x="62" y="125" width="95" height="275" rx="8" fill="#0f766e" fill-opacity="0.22" stroke="#14b8a6" stroke-width="1.5" class="zone-interactive" />
                         <text x="110" y="265" text-anchor="middle" fill="#5eead4" font-weight="600" font-size="12" transform="rotate(-90 110 265)">LONG SIDE BAR</text>
-
-                        <!-- Restroom Corridor -->
                         <rect x="62" y="415" width="95" height="85" rx="8" fill="#334155" fill-opacity="0.4" stroke="#64748b" stroke-width="1.5" class="zone-interactive" />
                         <text x="110" y="462" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">TOILETS</text>
-
-                        <!-- Main Standing Hall -->
                         <rect x="175" y="125" width="355" height="360" rx="10" fill="#312e81" fill-opacity="0.16" stroke="#4f46e5" stroke-width="1.5" stroke-dasharray="6 4" class="zone-interactive" />
                         <text x="352" y="295" text-anchor="middle" fill="#94a3b8" font-weight="600" font-size="14" letter-spacing="1.5">MAIN FLOOR</text>
-
-                        <!-- Structural Pillar Markers -->
                         <circle cx="535" cy="240" r="12" fill="#475569" stroke="#94a3b8" stroke-width="2" />
                         <circle cx="535" cy="380" r="12" fill="#475569" stroke="#94a3b8" stroke-width="2" />
-
-                        <!-- Right L-Shaped Mezzanine Balcony -->
                         <path d="M 550 200 L 735 200 L 735 490 L 420 490 L 420 425 L 550 425 Z" fill="#431407" fill-opacity="0.28" stroke="#f97316" stroke-width="1.5" class="zone-interactive" />
                         <text x="645" y="345" text-anchor="middle" fill="#fdba74" font-weight="600" font-size="12" transform="rotate(90 645 345)">MEZZANINE BALCONY</text>
-
-                        <!-- Merch & High St Exit -->
                         <rect x="175" y="505" width="560" height="55" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
                         <text x="455" y="537" text-anchor="middle" fill="#e2e8f0" font-weight="600" font-size="12">MERCH DESK & CAMDEN HIGH ST EXIT</text>
                     `;
                 }
-            },
-
-            grassroots: {
-                id: 'grassroots',
-                name: 'Brudenell Social Club (Leeds — Schematic)',
-                architectureNote: 'Community Schematic Template used when official architectural blueprints are not public',
-                blueprintSource: 'Community Zone Schematic',
-                presets: [
-                    { label: 'Front of Stage', x: 400, y: 170 },
-                    { label: 'Center Room', x: 400, y: 295 },
-                    { label: 'Serving Hatch Bar', x: 115, y: 295 },
-                    { label: 'Merch & Sound', x: 685, y: 295 },
-                    { label: 'Rear Doors / Yard', x: 400, y: 500 }
-                ],
-                detectZone(x, y) {
-                    if (y < 120) return 'Low Stage Front';
-                    if (x < 180) return 'Side Bar Hatch';
-                    if (x > 620) return 'Merch & Sound Desk';
-                    if (y > 440) return 'Rear Exit & Smoking Yard';
-                    return 'Main Community Room Floor';
-                },
-                renderSVGContent() {
-                    return `
-                        <rect x="55" y="30" width="690" height="540" rx="18" fill="#0f172a" stroke="#475569" stroke-width="2.5" stroke-dasharray="10 6" />
-                        <text x="400" y="555" text-anchor="middle" fill="#64748b" font-family="JetBrains Mono, monospace" font-size="11">COMMUNITY SCHEMATIC TEMPLATE (NO PUBLIC BLUEPRINT)</text>
-
-                        <rect x="240" y="45" width="320" height="70" rx="8" fill="#1e1b4b" stroke="#6366f1" stroke-width="2" />
-                        <text x="400" y="85" text-anchor="middle" fill="#a5b4fc" font-weight="700" font-size="14" letter-spacing="2">STAGE</text>
-
-                        <rect x="195" y="135" width="410" height="295" rx="12" fill="#312e81" fill-opacity="0.14" stroke="#4f46e5" stroke-width="1.5" class="zone-interactive" />
-                        <text x="400" y="285" text-anchor="middle" fill="#94a3b8" font-weight="600" font-size="14">MAIN STANDING ROOM</text>
-
-                        <rect x="75" y="160" width="100" height="240" rx="8" fill="#0f766e" fill-opacity="0.2" stroke="#14b8a6" stroke-width="1.5" class="zone-interactive" />
-                        <text x="125" y="280" text-anchor="middle" fill="#5eead4" font-size="12" font-weight="600" transform="rotate(-90 125 280)">BAR HATCH</text>
-
-                        <rect x="625" y="160" width="100" height="240" rx="8" fill="#334155" fill-opacity="0.35" stroke="#64748b" stroke-width="1.5" class="zone-interactive" />
-                        <text x="675" y="280" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="600" transform="rotate(90 675 280)">SOUND & MERCH</text>
-
-                        <rect x="195" y="445" width="410" height="75" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
-                        <text x="400" y="487" text-anchor="middle" fill="#e2e8f0" font-weight="600" font-size="12">REAR EXIT & COURTYARD ACCESS</text>
-                    `;
-                }
             }
         };
 
-        // =========================================================================
-        // 2. EVENTS & BANDS CATALOG (MULTIPLE SHOWS PER BAND & PER VENUE)
-        // =========================================================================
-        const EVENTS = [
-            {
-                id: 'evt-fdc-brixton',
-                band: 'Fontaines D.C.',
-                tour: 'Romance UK Tour',
-                venueId: 'brixton',
-                date: 'Nov 21, 2026',
-                demoTickets: ['TM-8492-BRX01', 'TM-8492-BRX02']
-            },
-            {
-                id: 'evt-fdc-albert',
-                band: 'Fontaines D.C.',
-                tour: 'Romance UK Tour',
-                venueId: 'albert',
-                date: 'Nov 19, 2026',
-                demoTickets: ['SE-3310-ALB01', 'SE-3310-ALB02']
-            },
-            {
-                id: 'evt-idles-brixton',
-                band: 'IDLES',
-                tour: 'TANGK Autumn Run',
-                venueId: 'brixton',
-                date: 'Nov 14, 2026',
-                demoTickets: ['DC-9921-BRX01', 'DC-9921-BRX02']
-            },
-            {
-                id: 'evt-idles-ballroom',
-                band: 'IDLES',
-                tour: 'TANGK Autumn Run',
-                venueId: 'ballroom',
-                date: 'Nov 12, 2026',
-                demoTickets: ['DC-7741-ELB01', 'DC-7741-ELB02']
-            },
-            {
-                id: 'evt-tldp-albert',
-                band: 'The Last Dinner Party',
-                tour: 'Prelude Tour',
-                venueId: 'albert',
-                date: 'Nov 10, 2026',
-                demoTickets: ['TM-5501-ALB01', 'TM-5501-ALB02']
-            },
-            {
-                id: 'evt-tldp-grassroots',
-                band: 'The Last Dinner Party',
-                tour: 'Intimate Warm-Up',
-                venueId: 'grassroots',
-                date: 'Nov 08, 2026',
-                demoTickets: ['DC-1120-BRU01', 'DC-1120-BRU02']
+        // Hydrate a custom venue JSON definition into a live venue object with detectZone & renderSVGContent
+        function hydrateCustomVenue(raw) {
+            return {
+                id: raw.id,
+                name: raw.name,
+                architectureNote: raw.architectureNote || 'Custom curator-mapped venue layout',
+                blueprintSource: 'Curator Floor Blueprint',
+                isCustom: true,
+                zones: raw.zones || [],
+                presets: (raw.zones || []).map(z => ({
+                    label: z.label,
+                    x: Math.round(z.x + z.w / 2),
+                    y: Math.round(z.y + z.h / 2)
+                })),
+                detectZone(x, y) {
+                    for (let i = raw.zones.length - 1; i >= 0; i--) {
+                        const z = raw.zones[i];
+                        if (x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h) {
+                            return z.label;
+                        }
+                    }
+                    return 'General Venue Floor';
+                },
+                renderSVGContent() {
+                    const zonesMarkup = (raw.zones || []).map(z => {
+                        const st = ZONE_STYLES[z.type] || ZONE_STYLES.floor;
+                        const cx = Math.round(z.x + z.w / 2);
+                        const cy = Math.round(z.y + z.h / 2) + 4;
+                        return `
+                            <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="8"
+                                  fill="${st.fill}" fill-opacity="${st.opacity}" stroke="${st.stroke}" stroke-width="1.75" class="zone-interactive" />
+                            <text x="${cx}" y="${cy}" text-anchor="middle" fill="${st.text}" font-weight="600" font-size="12">
+                                ${escapeHTML(z.label.toUpperCase())}
+                            </text>
+                        `;
+                    }).join('');
+                    return `
+                        <rect x="40" y="25" width="720" height="550" rx="16" fill="#0f172a" stroke="#334155" stroke-width="3" />
+                        ${zonesMarkup}
+                    `;
+                }
+            };
+        }
+
+        function loadCustomVenuesFromStorage() {
+            try {
+                const stored = JSON.parse(localStorage.getItem('safestage_custom_venues') || '[]');
+                const map = {};
+                stored.forEach(item => { map[item.id] = hydrateCustomVenue(item); });
+                return map;
+            } catch (e) {
+                return {};
             }
-        ];
+        }
+
+        function getAllMappedVenues() {
+            return { ...BUILTIN_VENUES, ...loadCustomVenuesFromStorage() };
+        }
+
+        function findMappedVenueByName(name) {
+            if (!name) return null;
+            const norm = name.trim().toLowerCase();
+            const all = Object.values(getAllMappedVenues());
+            return all.find(v => v.name.toLowerCase() === norm || v.name.toLowerCase().includes(norm) || norm.includes(v.name.toLowerCase().split(' (')[0])) || null;
+        }
 
         // =========================================================================
-        // 3. APPLICATION STATE & SEEDED USER-SUBMITTED REPORTS
+        // 3. FALLBACK AUTOCOMPLETE CATALOG & APPLICATION STATE
         // =========================================================================
+        const FALLBACK_ARTISTS = [
+            { name: 'Fontaines D.C.', disambiguation: 'Irish post-punk band', country: 'IE' },
+            { name: 'IDLES', disambiguation: 'British rock band', country: 'GB' },
+            { name: 'The Last Dinner Party', disambiguation: 'British indie rock band', country: 'GB' },
+            { name: 'Chappell Roan', disambiguation: 'American singer-songwriter', country: 'US' },
+            { name: 'Turnstile', disambiguation: 'American hardcore punk band', country: 'US' },
+            { name: 'Amyl and The Sniffers', disambiguation: 'Australian pub rock band', country: 'AU' },
+            { name: 'Charli XCX', disambiguation: 'English singer and songwriter', country: 'GB' },
+            { name: 'Bicep', disambiguation: 'Northern Irish electronic duo', country: 'GB' }
+        ];
+
+        const FALLBACK_PLACES = [
+            { name: 'O2 Academy Brixton (London)', area: 'London, UK' },
+            { name: 'Albert Hall (Manchester)', area: 'Manchester, UK' },
+            { name: 'Electric Ballroom (Camden)', area: 'London, UK' },
+            { name: 'Brudenell Social Club (Leeds)', area: 'Leeds, UK' },
+            { name: 'Barrowland Ballroom (Glasgow)', area: 'Glasgow, UK' },
+            { name: 'Rock City (Nottingham)', area: 'Nottingham, UK' },
+            { name: 'O2 Ritz (Manchester)', area: 'Manchester, UK' }
+        ];
+
         const state = {
             currentView: 'home',
             reportStep: 1,
-            selectedEventId: EVENTS[0].id,
-            activeTicketHashKey: null, // "eventId::normalizedTicket"
-            // Tracks used ticket hashes per event: Set of "eventId::TICKETCODE"
-            usedTicketHashes: new Set([
-                'evt-fdc-brixton::USED-0000-TEST'
-            ]),
-            pin: null, // { x, y, zone }
+            isAdminAuthenticated: sessionStorage.getItem('safestage_admin_auth') === '1',
+            // Split Event Details
+            bandName: '',
+            eventDate: '',
+            venueName: '',
+            matchedVenueId: null, // null if unmapped venue
+            activeTicketHashKey: null,
+            usedTicketHashes: new Set(JSON.parse(localStorage.getItem('safestage_used_hashes') || '[]')),
+            // Location Details
+            pin: null, // { x, y, zone, isUnmappedText, description }
+            selectedUnmappedArea: null,
             selectedCategory: null,
-            explorerMode: 'venue', // 'venue' | 'band'
+            explorerMode: 'venue',
             reports: [
-                // Fontaines D.C. @ O2 Academy Brixton
-                { id: 1, eventId: 'evt-fdc-brixton', venueId: 'brixton', band: 'Fontaines D.C.', x: 265, y: 185, zone: 'Sloped Stalls (Stage Left)', category: 'Unwanted Physical Contact', time: 'Headline Set' },
-                { id: 2, eventId: 'evt-fdc-brixton', venueId: 'brixton', band: 'Fontaines D.C.', x: 280, y: 205, zone: 'Sloped Stalls (Stage Left)', category: 'Unwanted Physical Contact', time: 'Headline Set' },
-                { id: 3, eventId: 'evt-fdc-brixton', venueId: 'brixton', band: 'Fontaines D.C.', x: 135, y: 265, zone: 'West Arcade Bar & Cloakroom', category: 'Drink Spiking / Tampering', time: 'Set Changeover' },
-                { id: 4, eventId: 'evt-fdc-brixton', venueId: 'brixton', band: 'Fontaines D.C.', x: 405, y: 245, zone: 'Center Sloped Stalls / Mosh Pit', category: 'Crowd Aggression & Violence', time: 'Headline Set' },
-
-                // Fontaines D.C. @ Albert Hall Manchester
-                { id: 5, eventId: 'evt-fdc-albert', venueId: 'albert', band: 'Fontaines D.C.', x: 390, y: 195, zone: 'Central Chapel Standing Nave', category: 'Crowd Aggression & Violence', time: 'Headline Set' },
-                { id: 6, eventId: 'evt-fdc-albert', venueId: 'albert', band: 'Fontaines D.C.', x: 185, y: 260, zone: 'West Stone Arch Alcove', category: 'Unwanted Physical Contact', time: 'Headline Set' },
-                { id: 7, eventId: 'evt-fdc-albert', venueId: 'albert', band: 'Fontaines D.C.', x: 410, y: 440, zone: 'Rear Nave Main Bar', category: 'Verbal Harassment & Slurs', time: 'Set Changeover' },
-
-                // IDLES @ O2 Academy Brixton
-                { id: 8, eventId: 'evt-idles-brixton', venueId: 'brixton', band: 'IDLES', x: 525, y: 195, zone: 'Sloped Stalls (Stage Right)', category: 'Crowd Aggression & Violence', time: 'Headline Set' },
-                { id: 9, eventId: 'evt-idles-brixton', venueId: 'brixton', band: 'IDLES', x: 660, y: 270, zone: 'East Arcade Bar & Restrooms', category: 'Verbal Harassment & Slurs', time: 'Support Act' },
-                { id: 10, eventId: 'evt-idles-brixton', venueId: 'brixton', band: 'IDLES', x: 400, y: 525, zone: 'Art Deco Foyer & Exit Doors', category: 'Staff / Security Misconduct', time: 'Exiting Venue' },
-
-                // IDLES @ Electric Ballroom Camden
-                { id: 11, eventId: 'evt-idles-ballroom', venueId: 'ballroom', band: 'IDLES', x: 350, y: 175, zone: 'Main Dancefloor / Standing Hall', category: 'Crowd Aggression & Violence', time: 'Headline Set' },
-                { id: 12, eventId: 'evt-idles-ballroom', venueId: 'ballroom', band: 'IDLES', x: 585, y: 265, zone: 'L-Shaped Mezzanine & Pillar', category: 'Unwanted Physical Contact', time: 'Headline Set' },
-                { id: 13, eventId: 'evt-idles-ballroom', venueId: 'ballroom', band: 'IDLES', x: 110, y: 260, zone: 'Long West Main Bar', category: 'Drink Spiking / Tampering', time: 'Set Changeover' },
-
-                // The Last Dinner Party @ Albert Hall & Brudenell
-                { id: 14, eventId: 'evt-tldp-albert', venueId: 'albert', band: 'The Last Dinner Party', x: 108, y: 310, zone: 'Upper Wraparound Chapel Gallery', category: 'Verbal Harassment & Slurs', time: 'Headline Set' },
-                { id: 15, eventId: 'evt-tldp-albert', venueId: 'albert', band: 'The Last Dinner Party', x: 380, y: 445, zone: 'Rear Nave Main Bar', category: 'Drink Spiking / Tampering', time: 'Set Changeover' },
-                { id: 16, eventId: 'evt-tldp-grassroots', venueId: 'grassroots', band: 'The Last Dinner Party', x: 125, y: 275, zone: 'Side Bar Hatch', category: 'Unwanted Physical Contact', time: 'Headline Set' }
+                { id: 1, venueId: 'brixton', venueName: 'O2 Academy Brixton (London)', band: 'Fontaines D.C.', date: '2026-11-21', x: 265, y: 185, zone: 'Sloped Stalls (Stage Left)', category: 'Unwanted Physical Contact', time: 'Headline Set' },
+                { id: 2, venueId: 'brixton', venueName: 'O2 Academy Brixton (London)', band: 'Fontaines D.C.', date: '2026-11-21', x: 280, y: 205, zone: 'Sloped Stalls (Stage Left)', category: 'Unwanted Physical Contact', time: 'Headline Set' },
+                { id: 3, venueId: 'brixton', venueName: 'O2 Academy Brixton (London)', band: 'Fontaines D.C.', date: '2026-11-21', x: 135, y: 265, zone: 'West Arcade Bar & Cloakroom', category: 'Drink Spiking / Tampering', time: 'Set Changeover' },
+                { id: 4, venueId: 'albert', venueName: 'Albert Hall (Manchester)', band: 'Fontaines D.C.', date: '2026-11-19', x: 390, y: 195, zone: 'Central Chapel Standing Nave', category: 'Crowd Aggression & Violence', time: 'Headline Set' },
+                { id: 5, venueId: 'albert', venueName: 'Albert Hall (Manchester)', band: 'Fontaines D.C.', date: '2026-11-19', x: 185, y: 260, zone: 'West Stone Arch Alcove', category: 'Unwanted Physical Contact', time: 'Headline Set' },
+                { id: 6, venueId: 'brixton', venueName: 'O2 Academy Brixton (London)', band: 'IDLES', date: '2026-11-14', x: 525, y: 195, zone: 'Sloped Stalls (Stage Right)', category: 'Crowd Aggression & Violence', time: 'Headline Set' },
+                { id: 7, venueId: 'ballroom', venueName: 'Electric Ballroom (Camden)', band: 'IDLES', date: '2026-11-12', x: 350, y: 175, zone: 'Main Dancefloor / Standing Hall', category: 'Crowd Aggression & Violence', time: 'Headline Set' },
+                { id: 8, venueId: 'ballroom', venueName: 'Electric Ballroom (Camden)', band: 'IDLES', date: '2026-11-12', x: 585, y: 265, zone: 'L-Shaped Mezzanine & Pillar', category: 'Unwanted Physical Contact', time: 'Headline Set' },
+                { id: 9, venueId: null, venueName: 'Brudenell Social Club (Leeds)', band: 'The Last Dinner Party', date: '2026-11-08', x: null, y: null, zone: 'Main Bar / Serving Area', description: 'Crowded corner by the main serving hatch during set changeover', isUnmappedText: true, category: 'Unwanted Physical Contact', time: 'Set Changeover' }
             ]
         };
 
-        // =========================================================================
-        // 4. TOAST NOTIFICATIONS & NAVIGATION
-        // =========================================================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const styles = {
-                info: 'bg-slate-900 border-slate-700 text-slate-100',
-                success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
-                error: 'bg-rose-950/95 border-rose-500/40 text-rose-200'
-            };
-            const icons = { info: 'info', success: 'check-circle-2', error: 'alert-circle' };
+        // Merge any user-created reports saved in localStorage
+        try {
+            const savedReports = JSON.parse(localStorage.getItem('safestage_user_reports') || '[]');
+            if (savedReports.length) state.reports.push(...savedReports);
+        } catch (e) {}
 
-            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl text-sm font-medium animate-fade-in ${styles[type] || styles.info}`;
-            toast.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
-            container.appendChild(toast);
-            lucide.createIcons();
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(6px)';
-                toast.style.transition = 'all 0.25s ease';
-                setTimeout(() => toast.remove(), 250);
-            }, 3500);
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
         }
 
-        function navigateTo(viewName) {
-            state.currentView = viewName;
-            ['home', 'report', 'explorer'].forEach(v => {
-                document.getElementById(`view-${v}`).classList.add('hidden');
-                const btn = document.getElementById(`nav-${v}`);
-                btn.classList.remove('bg-slate-800', 'text-white', 'shadow-sm');
-                btn.classList.add('text-slate-300');
-            });
+        // =========================================================================
+        // 4. PUBLIC DATABASE AUTOCOMPLETE (MUSICBRAINZ API + FALLBACKS)
+        // =========================================================================
+        let bandDebounceTimer = null;
+        let venueDebounceTimer = null;
 
-            document.getElementById(`view-${viewName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`nav-${viewName}`);
-            activeBtn.classList.add('bg-slate-800', 'text-white', 'shadow-sm');
-            activeBtn.classList.remove('text-slate-300');
-
-            if (viewName === 'explorer') {
-                populateExplorerEntityDropdown();
-                renderExplorer();
+        function handleBandSearchInput(query) {
+            state.bandName = query.trim();
+            const listEl = document.getElementById('band-autocomplete-list');
+            if (state.bandName.length < 2) {
+                listEl.classList.add('hidden');
+                return;
             }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            clearTimeout(bandDebounceTimer);
+            bandDebounceTimer = setTimeout(async () => {
+                const spinner = document.getElementById('band-spinner');
+                spinner.classList.remove('hidden');
+
+                let results = [];
+                try {
+                    const url = `https://musicbrainz.org/ws/2/artist/?query=${encodeURIComponent(state.bandName)}&limit=6&fmt=json`;
+                    const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        results = (data.artists || []).map(a => ({
+                            name: a.name,
+                            disambiguation: a.disambiguation || a.type || 'Artist',
+                            country: a.country || ''
+                        }));
+                    }
+                } catch (err) {
+                    // Fallback to local curated artists if network/rate limit occurs
+                }
+
+                if (results.length === 0) {
+                    const q = state.bandName.toLowerCase();
+                    results = FALLBACK_ARTISTS.filter(a => a.name.toLowerCase().includes(q));
+                }
+
+                spinner.classList.add('hidden');
+                if (results.length === 0) {
+                    listEl.classList.add('hidden');
+                    return;
+                }
+
+                listEl.innerHTML = results.map(item => `
+                    <button type="button" onclick="selectBandSuggestion('${escapeHTML(item.name).replace(/'/g, "\\'")}')"
+                            class="w-full text-left px-4 py-2.5 hover:bg-slate-900 transition-colors flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-sm font-semibold text-white">${escapeHTML(item.name)}</div>
+                            <div class="text-[11px] text-slate-400">${escapeHTML(item.disambiguation)}</div>
+                        </div>
+                        ${item.country ? `<span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHTML(item.country)}</span>` : ''}
+                    </button>
+                `).join('');
+                listEl.classList.remove('hidden');
+            }, 320);
         }
+
+        function selectBandSuggestion(name) {
+            document.getElementById('band-input').value = name;
+            state.bandName = name;
+            document.getElementById('band-autocomplete-list').classList.add('hidden');
+        }
+
+        function handleVenueSearchInput(query) {
+            state.venueName = query.trim();
+            updateVenueMappingStatus(state.venueName);
+
+            const listEl = document.getElementById('venue-autocomplete-list');
+            if (state.venueName.length < 2) {
+                listEl.classList.add('hidden');
+                return;
+            }
+
+            clearTimeout(venueDebounceTimer);
+            venueDebounceTimer = setTimeout(async () => {
+                const spinner = document.getElementById('venue-spinner');
+                spinner.classList.remove('hidden');
+
+                const q = state.venueName.toLowerCase();
+                const allMapped = Object.values(getAllMappedVenues());
+                const mappedMatches = allMapped
+                    .filter(v => v.name.toLowerCase().includes(q))
+                    .map(v => ({ name: v.name, area: v.blueprintSource, hasMap: true }));
+
+                let mbMatches = [];
+                try {
+                    const url = `https://musicbrainz.org/ws/2/place/?query=${encodeURIComponent(state.venueName)}&limit=6&fmt=json`;
+                    const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        mbMatches = (data.places || []).map(p => {
+                            const areaName = p.area && p.area.name ? ` (${p.area.name})` : '';
+                            const fullName = `${p.name}${areaName}`;
+                            const mappedObj = findMappedVenueByName(fullName) || findMappedVenueByName(p.name);
+                            return {
+                                name: mappedObj ? mappedObj.name : fullName,
+                                area: p.address || (p.area ? p.area.name : 'MusicBrainz Venue'),
+                                hasMap: Boolean(mappedObj)
+                            };
+                        });
+                    }
+                } catch (err) {}
+
+                if (mbMatches.length === 0) {
+                    mbMatches = FALLBACK_PLACES
+                        .filter(p => p.name.toLowerCase().includes(q))
+                        .map(p => ({
+                            name: p.name,
+                            area: p.area,
+                            hasMap: Boolean(findMappedVenueByName(p.name))
+                        }));
+                }
+
+                // Deduplicate by venue name
+                const seen = new Set();
+                const combined = [...mappedMatches, ...mbMatches].filter(item => {
+                    const key = item.name.toLowerCase();
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+
+                spinner.classList.add('hidden');
+                if (combined.length === 0) {
+                    listEl.classList.add('hidden');
+                    return;
+                }
+
+                listEl.innerHTML = combined.map(item => `
+                    <button type="button" onclick="selectVenueSuggestion('${escapeHTML(item.name).replace(/'/g, "\\'")}')"
+                            class="w-full text-left px-4 py-2.5 hover:bg-slate-900 transition-colors flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-white truncate">${escapeHTML(item.name)}</div>
+                            <div class="text-[11px] text-slate-400 truncate">${escapeHTML(item.area)}</div>
+                        </div>
+                        ${item.hasMap
+                            ? `<span class="shrink-0 text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300">Floor Map</span>`
+                            : `<span class="shrink-0 text-[10px] font-medium px-2 py-0.5 rounded bg-slate-800 text-slate-400">Text Mode</span>`}
+                    </button>
+                `).join('');
+                listEl.classList.remove('hidden');
+            }, 320);
+        }
+
+        function selectVenueSuggestion(name) {
+            document.getElementById('venue-input').value = name;
+            state.venueName = name;
+            updateVenueMappingStatus(name);
+            document.getElementById('venue-autocomplete-list').classList.add('hidden');
+        }
+
+        function updateVenueMappingStatus(name) {
+            const banner = document.getElementById('venue-availability-banner');
+            if (!name) {
+                banner.classList.add('hidden');
+                state.matchedVenueId = null;
+                return;
+            }
+            const mapped = findMappedVenueByName(name);
+            banner.classList.remove('hidden');
+            if (mapped) {
+                state.matchedVenueId = mapped.id;
+                banner.className = 'rounded-xl px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 border bg-emerald-950/35 border-emerald-500/30 text-emerald-200';
+                banner.innerHTML = `
+                    <span class="flex items-center gap-2"><i data-lucide="map" class="w-4 h-4 text-emerald-400 shrink-0"></i><span><strong>Floor Plan Available:</strong> Interactive map ready for ${escapeHTML(mapped.name)}.</span></span>
+                `;
+            } else {
+                state.matchedVenueId = null;
+                banner.className = 'rounded-xl px-3.5 py-2.5 text-xs flex items-center justify-between gap-2 border bg-amber-950/30 border-amber-500/30 text-amber-200';
+                banner.innerHTML = `
+                    <span class="flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4 text-amber-400 shrink-0"></i><span><strong>No Floor Map Yet:</strong> You will enter a text location description in Step 2.</span></span>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        // Close dropdowns on outside click
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#band-input') && !e.target.closest('#band-autocomplete-list')) {
+                document.getElementById('band-autocomplete-list')?.classList.add('hidden');
+            }
+            if (!e.target.closest('#venue-input') && !e.target.closest('#venue-autocomplete-list')) {
+                document.getElementById('venue-autocomplete-list')?.classList.add('hidden');
+            }
+        });
 
         // =========================================================================
-        // 5. REPORTING FLOW: TICKET GATE (1 REPORT PER TICKET PER EVENT)
+        // 5. VENDOR TICKET LIVE FORMAT CHECK & SINGLE-REPORT VERIFICATION
         // =========================================================================
-        function initEventDropdown() {
-            const select = document.getElementById('event-select');
-            select.innerHTML = EVENTS.map(evt => {
-                const venue = VENUES[evt.venueId];
-                return `<option value="${evt.id}">${evt.band} — ${venue.name} (${evt.date})</option>`;
-            }).join('');
-            handleReportEventChange();
+        function handleVendorChange() {
+            const vendorKey = document.getElementById('ticket-vendor-select').value;
+            const hintEl = document.getElementById('ticket-format-hint');
+            if (vendorKey === 'auto') {
+                hintEl.innerHTML = `<span>Accepted formats: Ticketmaster (<code class="text-slate-300">14-89241/UK1</code>), DICE (<code class="text-slate-300">DICE-8841-K9P2</code>), Eventbrite (9–11 digits), AXS, See Tickets</span>`;
+            } else {
+                const v = TICKET_VENDORS[vendorKey];
+                hintEl.innerHTML = `<span class="text-indigo-300">${v.name} — ${v.formatHint}</span>`;
+            }
+            validateTicketFormatLive();
         }
 
-        function handleReportEventChange() {
-            const eventId = document.getElementById('event-select').value;
-            state.selectedEventId = eventId;
-            const evt = EVENTS.find(e => e.id === eventId);
-            const venue = VENUES[evt.venueId];
+        function fillVendorDemoTicket() {
+            const vendorKey = document.getElementById('ticket-vendor-select').value;
+            const targetVendor = vendorKey === 'auto' ? TICKET_VENDORS.ticketmaster : TICKET_VENDORS[vendorKey];
+            const suffix = Math.floor(10 + Math.random() * 89);
+            let demoCode = targetVendor.demo;
+            if (targetVendor.id === 'ticketmaster') demoCode = `${suffix}-89241/UK1`;
+            if (targetVendor.id === 'dice') demoCode = `DICE-88${suffix}-K9P2`;
+            if (targetVendor.id === 'eventbrite') demoCode = `84920194${suffix}`;
+            if (targetVendor.id === 'axs') demoCode = `AXS-4920${suffix}-UK`;
+            if (targetVendor.id === 'seetickets') demoCode = `SEE-748291${suffix}`;
 
-            document.getElementById('ticket-input').value = '';
-            document.getElementById('ticket-error-box').classList.add('hidden');
-            document.getElementById('selected-event-meta').innerHTML = `
-                <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono text-[11px]">${venue.blueprintSource}</span>
-                <span>Tour: ${evt.tour}</span>
-            `;
+            document.getElementById('ticket-input').value = demoCode;
+            validateTicketFormatLive();
+            showToast(`Filled valid ${targetVendor.name} ticket format`, 'info');
         }
 
-        function fillDemoTicket(index) {
-            const evt = EVENTS.find(e => e.id === state.selectedEventId);
-            const ticketCode = evt.demoTickets[index] || evt.demoTickets[0];
-            document.getElementById('ticket-input').value = ticketCode;
-            document.getElementById('ticket-error-box').classList.add('hidden');
-            showToast(`Populated demo ticket ${ticketCode}`, 'info');
+        function validateTicketFormatLive() {
+            const raw = document.getElementById('ticket-input').value;
+            const vendorKey = document.getElementById('ticket-vendor-select').value;
+            const iconEl = document.getElementById('ticket-live-icon');
+            const hintEl = document.getElementById('ticket-format-hint');
+
+            if (!raw.trim()) {
+                iconEl.classList.add('hidden');
+                return;
+            }
+
+            const result = matchTicketAgainstVendor(raw, vendorKey);
+            iconEl.classList.remove('hidden');
+            if (result.valid) {
+                iconEl.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>`;
+                hintEl.innerHTML = `<span class="text-emerald-400 font-medium">Valid ${result.vendor.name} ticket reference format detected.</span>`;
+            } else {
+                iconEl.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 text-amber-400"></i>`;
+                const expected = vendorKey === 'auto'
+                    ? 'Does not match Ticketmaster, DICE, Eventbrite, AXS, or See Tickets format yet.'
+                    : TICKET_VENDORS[vendorKey].formatHint;
+                hintEl.innerHTML = `<span class="text-amber-300">${expected}</span>`;
+            }
+            lucide.createIcons();
         }
 
-        function verifyTicketEligibility() {
+        async function computeEventTicketHash(band, date, venue, ticketCode) {
+            const payload = `${band.trim().toLowerCase()}|${date.trim()}|${venue.trim().toLowerCase()}|${ticketCode.trim().toUpperCase()}`;
+            if (window.crypto && window.crypto.subtle) {
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+            return btoa(payload);
+        }
+
+        async function verifyTicketEligibility() {
+            const band = document.getElementById('band-input').value.trim();
+            const date = document.getElementById('event-date-input').value;
+            const venue = document.getElementById('venue-input').value.trim();
             const rawTicket = document.getElementById('ticket-input').value.trim().toUpperCase();
+            const vendorKey = document.getElementById('ticket-vendor-select').value;
             const ackChecked = document.getElementById('disclaimer-ack').checked;
             const errorBox = document.getElementById('ticket-error-box');
             const errorText = document.getElementById('ticket-error-text');
 
-            if (rawTicket.length < 6) {
-                errorText.innerHTML = `<strong>Invalid Ticket Format:</strong> Please enter a valid ticket reference (or use Demo Ticket #1 / #2 above).`;
+            if (!band || !date || !venue) {
+                errorText.innerHTML = `<strong>Missing Event Details:</strong> Please enter the <strong>Band (Headliner)</strong>, <strong>Date</strong>, and <strong>Venue</strong>.`;
                 errorBox.classList.remove('hidden');
                 return;
             }
 
-            // Enforce: ONLY ONE REPORT PER TICKET PER EVENT
-            const hashKey = `${state.selectedEventId}::${rawTicket}`;
+            const formatCheck = matchTicketAgainstVendor(rawTicket, vendorKey);
+            if (!formatCheck.valid) {
+                errorText.innerHTML = `<strong>Invalid Vendor Ticket Format:</strong> Please enter a valid ticket reference matching Ticketmaster, DICE, Eventbrite, AXS, or See Tickets (or click <em>Fill Valid Demo Ticket</em>).`;
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            const hashKey = await computeEventTicketHash(band, date, venue, rawTicket);
             if (state.usedTicketHashes.has(hashKey)) {
-                const evt = EVENTS.find(e => e.id === state.selectedEventId);
-                errorText.innerHTML = `
-                    <strong>Duplicate Submission Blocked:</strong> Ticket <code class="font-mono text-rose-100">${rawTicket}</code> has already been used to submit a report for <strong>${evt.band} (${evt.date})</strong>. Only <strong>one report is allowed per ticket per event</strong>. (You may test Demo Ticket #2 or select a different tour date.)
-                `;
+                errorText.innerHTML = `<strong>Duplicate Submission Blocked:</strong> This ticket has already been used to submit a report for <strong>${escapeHTML(band)}</strong> at <strong>${escapeHTML(venue)}</strong> on <strong>${escapeHTML(date)}</strong>. Only <strong>one report is allowed per ticket per event</strong>.`;
                 errorBox.classList.remove('hidden');
                 showToast('One report per ticket per event limit reached', 'error');
                 return;
@@ -1117,15 +1588,139 @@
             }
 
             errorBox.classList.add('hidden');
+            state.bandName = band;
+            state.eventDate = date;
+            state.venueName = venue;
             state.activeTicketHashKey = hashKey;
 
-            // Immediately purge raw ticket input from DOM
+            // Purge raw ticket immediately
             document.getElementById('ticket-input').value = '';
+            document.getElementById('ticket-live-icon').classList.add('hidden');
 
-            // Load the unique venue floor plan for Step 2
-            setupStep2VenueMap();
+            setupStep2LocationMode();
             goToReportStep(2);
-            showToast('Ticket verified for single-use report', 'success');
+            showToast(`${formatCheck.vendor.name} ticket format verified`, 'success');
+        }
+
+        // =========================================================================
+        // 6. STEP 2: FLOOR MAP PINNING OR TEXT FALLBACK LOCATION
+        // =========================================================================
+        function setupStep2LocationMode() {
+            const allMapped = getAllMappedVenues();
+            const mappedVenue = state.matchedVenueId ? allMapped[state.matchedVenueId] : findMappedVenueByName(state.venueName);
+
+            const mappedWrap = document.getElementById('step2-mapped-container');
+            const unmappedWrap = document.getElementById('step2-unmapped-container');
+
+            state.pin = null;
+            state.selectedUnmappedArea = null;
+
+            if (mappedVenue) {
+                state.matchedVenueId = mappedVenue.id;
+                state.venueName = mappedVenue.name;
+                mappedWrap.classList.remove('hidden');
+                unmappedWrap.classList.add('hidden');
+
+                document.getElementById('step2-venue-title').textContent = `Pinpoint Location: ${mappedVenue.name}`;
+                document.getElementById('step2-venue-subtitle').textContent = mappedVenue.architectureNote;
+                document.getElementById('floorplan-blueprint-badge').innerHTML = `
+                    <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+                    <span>${mappedVenue.blueprintSource}</span>
+                `;
+
+                const svg = document.getElementById('report-floor-svg');
+                svg.innerHTML = buildBaseFloorSVG(mappedVenue.id, true) + `
+                    <g id="user-pin-group" class="hidden" transform="translate(400, 300)">
+                        <circle cx="0" cy="0" r="24" fill="#f43f5e" fill-opacity="0.35">
+                            <animate attributeName="r" from="10" to="34" dur="1.5s" repeatCount="indefinite" />
+                            <animate attributeName="opacity" from="0.85" to="0" dur="1.5s" repeatCount="indefinite" />
+                        </circle>
+                        <circle cx="0" cy="0" r="10" fill="#f43f5e" stroke="#ffffff" stroke-width="3" />
+                        <circle cx="0" cy="0" r="3.5" fill="#ffffff" />
+                    </g>
+                `;
+
+                const presetContainer = document.getElementById('venue-preset-buttons');
+                presetContainer.innerHTML = (mappedVenue.presets || []).map(p => `
+                    <button type="button" onclick="placePinOnMap(${p.x}, ${p.y})" class="text-left px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-colors truncate">
+                        ${escapeHTML(p.label)}
+                    </button>
+                `).join('');
+
+                document.getElementById('confirm-pin-btn').disabled = true;
+                document.getElementById('detected-zone-name').textContent = 'No location pinned yet';
+                document.getElementById('detected-zone-sub').textContent = 'Tap map or choose a zone below';
+            } else {
+                state.matchedVenueId = null;
+                mappedWrap.classList.add('hidden');
+                unmappedWrap.classList.remove('hidden');
+
+                document.getElementById('step2-venue-title').textContent = `Describe Location: ${state.venueName}`;
+                document.getElementById('step2-venue-subtitle').textContent = 'No architectural map exists for this venue yet — provide a text location description.';
+                document.getElementById('unmapped-venue-name-label').textContent = state.venueName;
+                document.getElementById('unmapped-location-text').value = '';
+                document.querySelectorAll('.unmapped-tag-btn').forEach(b => {
+                    b.classList.remove('border-indigo-500', 'bg-indigo-500/15', 'text-white');
+                });
+            }
+            lucide.createIcons();
+        }
+
+        function selectUnmappedAreaTag(btn, areaName) {
+            state.selectedUnmappedArea = areaName;
+            document.querySelectorAll('.unmapped-tag-btn').forEach(b => {
+                b.classList.remove('border-indigo-500', 'bg-indigo-500/15', 'text-white');
+            });
+            btn.classList.add('border-indigo-500', 'bg-indigo-500/15', 'text-white');
+        }
+
+        function confirmUnmappedTextLocation() {
+            const desc = document.getElementById('unmapped-location-text').value.trim();
+            if (!state.selectedUnmappedArea) {
+                showToast('Please select a general venue area tag.', 'error');
+                return;
+            }
+            if (desc.length < 5) {
+                showToast('Please enter a brief text description of where the incident occurred.', 'error');
+                return;
+            }
+            state.pin = {
+                x: null,
+                y: null,
+                zone: state.selectedUnmappedArea,
+                description: desc,
+                isUnmappedText: true
+            };
+            goToReportStep(3);
+        }
+
+        function placePinOnMap(x, y) {
+            const allMapped = getAllMappedVenues();
+            const venue = allMapped[state.matchedVenueId];
+            if (!venue) return;
+
+            const clampedX = Math.max(45, Math.min(755, x));
+            const clampedY = Math.max(35, Math.min(565, y));
+            const zoneName = venue.detectZone(clampedX, clampedY);
+
+            state.pin = { x: clampedX, y: clampedY, zone: zoneName, isUnmappedText: false };
+
+            const pinGroup = document.getElementById('user-pin-group');
+            pinGroup.setAttribute('transform', `translate(${clampedX}, ${clampedY})`);
+            pinGroup.classList.remove('hidden');
+
+            const pctX = Math.round((clampedX / 800) * 100);
+            const pctY = Math.round((clampedY / 600) * 100);
+            document.getElementById('coord-readout').textContent = `Grid (${pctX}%, ${pctY}%)`;
+            document.getElementById('detected-zone-name').textContent = zoneName;
+            document.getElementById('detected-zone-name').classList.replace('text-slate-300', 'text-white');
+            document.getElementById('detected-zone-sub').textContent = `Coordinates (${pctX}%, ${pctY}%) • Ready`;
+
+            const iconBox = document.getElementById('zone-icon-box');
+            iconBox.classList.replace('bg-slate-800', 'bg-rose-500/20');
+            iconBox.classList.replace('text-slate-400', 'text-rose-400');
+
+            document.getElementById('confirm-pin-btn').disabled = false;
         }
 
         function goToReportStep(step) {
@@ -1158,20 +1753,80 @@
                 ind3.querySelector('div').classList.replace('text-slate-300', 'text-white');
                 line2.classList.replace('bg-slate-800', 'bg-indigo-500');
 
-                const evt = EVENTS.find(e => e.id === state.selectedEventId);
-                const venue = VENUES[evt.venueId];
-                document.getElementById('summary-event-badge').textContent = `${evt.band} @ ${venue.name}`;
+                document.getElementById('summary-event-badge').textContent = `${state.bandName} • ${state.eventDate} @ ${state.venueName}`;
                 if (state.pin) {
-                    document.getElementById('summary-zone-badge').querySelector('span').textContent = state.pin.zone;
+                    const locText = state.pin.isUnmappedText
+                        ? `${state.pin.zone}: "${state.pin.description}"`
+                        : state.pin.zone;
+                    document.getElementById('summary-zone-badge').querySelector('span').textContent = locText;
                 }
             }
         }
 
+        function submitAnonymousReport() {
+            if (!state.selectedCategory) {
+                showToast('Please select a harassment / incident category.', 'error');
+                return;
+            }
+
+            if (state.activeTicketHashKey) {
+                state.usedTicketHashes.add(state.activeTicketHashKey);
+                try {
+                    localStorage.setItem('safestage_used_hashes', JSON.stringify([...state.usedTicketHashes]));
+                } catch (e) {}
+            }
+
+            const timeWindow = document.getElementById('time-window').value;
+            const newReport = {
+                id: Date.now(),
+                venueId: state.matchedVenueId || null,
+                venueName: state.venueName,
+                band: state.bandName,
+                date: state.eventDate,
+                x: state.pin.x,
+                y: state.pin.y,
+                zone: state.pin.zone,
+                description: state.pin.description || '',
+                isUnmappedText: Boolean(state.pin.isUnmappedText),
+                category: state.selectedCategory,
+                time: timeWindow,
+                isNew: true
+            };
+
+            state.reports.push(newReport);
+            try {
+                const existingSaved = JSON.parse(localStorage.getItem('safestage_user_reports') || '[]');
+                existingSaved.push(newReport);
+                localStorage.setItem('safestage_user_reports', JSON.stringify(existingSaved));
+            } catch (e) {}
+
+            const randomNum = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('receipt-code-display').textContent = `SAFE-${randomNum}-1X`;
+
+            state.activeTicketHashKey = null;
+            goToReportStep(4);
+            showToast('Report recorded & ticket hash locked against duplicates', 'success');
+        }
+
+        function jumpToExplorerAfterSubmit() {
+            const targetVenueKey = state.matchedVenueId || `unmapped::${state.venueName}`;
+            resetReportStateOnly();
+            state.explorerMode = 'venue';
+            navigateTo('explorer');
+            const select = document.getElementById('explorer-entity-select');
+            if ([...select.options].some(o => o.value === targetVenueKey)) {
+                select.value = targetVenueKey;
+            }
+            renderExplorer();
+        }
+
         // =========================================================================
-        // 6. UNIQUE VENUE FLOOR PLAN RENDERING & PINNING
+        // 7. DATA EXPLORER (SUPPORTS MAPPED + UNMAPPED VENUES & BAND/TOUR VIEWS)
         // =========================================================================
         function buildBaseFloorSVG(venueId, interactive = true) {
-            const venue = VENUES[venueId];
+            const allMapped = getAllMappedVenues();
+            const venue = allMapped[venueId];
+            if (!venue) return '';
             return `
                 <defs>
                     <pattern id="grid-${venueId}-${interactive}" width="40" height="40" patternUnits="userSpaceOnUse">
@@ -1198,218 +1853,11 @@
             `;
         }
 
-        function setupStep2VenueMap() {
-            const evt = EVENTS.find(e => e.id === state.selectedEventId);
-            const venue = VENUES[evt.venueId];
-
-            document.getElementById('step2-venue-title').textContent = `Pinpoint Location: ${venue.name}`;
-            document.getElementById('step2-venue-subtitle').textContent = venue.architectureNote;
-            document.getElementById('floorplan-blueprint-badge').innerHTML = `
-                <i data-lucide="compass" class="w-3.5 h-3.5"></i>
-                <span>${venue.blueprintSource}</span>
-            `;
-
-            const svg = document.getElementById('report-floor-svg');
-            svg.innerHTML = buildBaseFloorSVG(venue.id, true) + `
-                <g id="user-pin-group" class="hidden" transform="translate(400, 300)">
-                    <circle cx="0" cy="0" r="24" fill="#f43f5e" fill-opacity="0.35">
-                        <animate attributeName="r" from="10" to="34" dur="1.5s" repeatCount="indefinite" />
-                        <animate attributeName="opacity" from="0.85" to="0" dur="1.5s" repeatCount="indefinite" />
-                    </circle>
-                    <circle cx="0" cy="0" r="10" fill="#f43f5e" stroke="#ffffff" stroke-width="3" />
-                    <circle cx="0" cy="0" r="3.5" fill="#ffffff" />
-                </g>
-            `;
-
-            // Populate quick-select architectural zone buttons
-            const presetContainer = document.getElementById('venue-preset-buttons');
-            presetContainer.innerHTML = venue.presets.map(p => `
-                <button type="button" onclick="placePinOnMap(${p.x}, ${p.y})" class="text-left px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 transition-colors truncate">
-                    ${p.label}
-                </button>
-            `).join('');
-
-            // Reset pin UI
-            state.pin = null;
-            document.getElementById('confirm-pin-btn').disabled = true;
-            document.getElementById('detected-zone-name').textContent = 'No location pinned yet';
-            document.getElementById('detected-zone-sub').textContent = 'Tap map or choose a zone below';
-            lucide.createIcons();
-        }
-
-        function handleMapClick(evt) {
-            const svg = document.getElementById('report-floor-svg');
-            const rect = svg.getBoundingClientRect();
-            const x = Math.round((evt.clientX - rect.left) * (800 / rect.width));
-            const y = Math.round((evt.clientY - rect.top) * (600 / rect.height));
-            placePinOnMap(x, y);
-        }
-
-        function placePinOnMap(x, y) {
-            const evt = EVENTS.find(e => e.id === state.selectedEventId);
-            const venue = VENUES[evt.venueId];
-
-            const clampedX = Math.max(45, Math.min(755, x));
-            const clampedY = Math.max(35, Math.min(565, y));
-            const zoneName = venue.detectZone(clampedX, clampedY);
-
-            state.pin = { x: clampedX, y: clampedY, zone: zoneName };
-
-            const pinGroup = document.getElementById('user-pin-group');
-            pinGroup.setAttribute('transform', `translate(${clampedX}, ${clampedY})`);
-            pinGroup.classList.remove('hidden');
-
-            const pctX = Math.round((clampedX / 800) * 100);
-            const pctY = Math.round((clampedY / 600) * 100);
-            document.getElementById('coord-readout').textContent = `Grid (${pctX}%, ${pctY}%)`;
-            document.getElementById('detected-zone-name').textContent = zoneName;
-            document.getElementById('detected-zone-name').classList.replace('text-slate-300', 'text-white');
-            document.getElementById('detected-zone-sub').textContent = `Coordinates (${pctX}%, ${pctY}%) • Ready`;
-
-            const iconBox = document.getElementById('zone-icon-box');
-            iconBox.classList.replace('bg-slate-800', 'bg-rose-500/20');
-            iconBox.classList.replace('text-slate-400', 'text-rose-400');
-
-            document.getElementById('confirm-pin-btn').disabled = false;
-        }
-
-        function selectCategory(btnEl, categoryName) {
-            state.selectedCategory = categoryName;
-            document.querySelectorAll('.cat-btn').forEach(b => {
-                b.classList.remove('border-indigo-500', 'bg-indigo-500/10');
-                b.classList.add('border-slate-800', 'bg-slate-950');
-            });
-            btnEl.classList.remove('border-slate-800', 'bg-slate-950');
-            btnEl.classList.add('border-indigo-500', 'bg-indigo-500/10');
-        }
-
-        function submitAnonymousReport() {
-            if (!state.selectedCategory) {
-                showToast('Please select a harassment / incident category.', 'error');
-                return;
-            }
-
-            // Lock the single-use ticket hash for this specific event
-            if (state.activeTicketHashKey) {
-                state.usedTicketHashes.add(state.activeTicketHashKey);
-            }
-
-            const evt = EVENTS.find(e => e.id === state.selectedEventId);
-            const timeWindow = document.getElementById('time-window').value;
-
-            state.reports.push({
-                id: Date.now(),
-                eventId: evt.id,
-                venueId: evt.venueId,
-                band: evt.band,
-                x: state.pin.x,
-                y: state.pin.y,
-                zone: state.pin.zone,
-                category: state.selectedCategory,
-                time: timeWindow,
-                isNew: true
-            });
-
-            const randomNum = Math.floor(1000 + Math.random() * 9000);
-            const receiptCode = `SAFE-${randomNum}-1X`;
-            document.getElementById('receipt-code-display').textContent = receiptCode;
-
-            state.activeTicketHashKey = null;
-            goToReportStep(4);
-            showToast('Report recorded & ticket hash locked against duplicates', 'success');
-        }
-
-        function copyReceiptCode() {
-            const code = document.getElementById('receipt-code-display').textContent;
-            const temp = document.createElement('input');
-            temp.value = code;
-            document.body.appendChild(temp);
-            temp.select();
-            try {
-                document.execCommand('copy');
-                showToast('Reference copied to clipboard', 'success');
-            } catch (e) {
-                showToast('Copy failed', 'error');
-            }
-            document.body.removeChild(temp);
-        }
-
-        function jumpToExplorerAfterSubmit() {
-            const evt = EVENTS.find(e => e.id === state.selectedEventId);
-            resetReportStateOnly();
-            state.explorerMode = 'venue';
-            navigateTo('explorer');
-            document.getElementById('explorer-entity-select').value = evt.venueId;
-            renderExplorer();
-        }
-
-        function resetReportStateOnly() {
-            state.pin = null;
-            state.selectedCategory = null;
-            document.getElementById('incident-notes').value = '';
-            document.getElementById('disclaimer-ack').checked = false;
-            document.querySelectorAll('.cat-btn').forEach(b => {
-                b.classList.remove('border-indigo-500', 'bg-indigo-500/10');
-                b.classList.add('border-slate-800', 'bg-slate-950');
-            });
-            goToReportStep(1);
-        }
-
-        function resetReportFlow() {
-            resetReportStateOnly();
-            navigateTo('home');
-        }
-
-        // =========================================================================
-        // 7. DATA EXPLORER (VIEW BY VENUE OR BAND/TOUR + FILTER BY HARASSMENT TYPE)
-        // =========================================================================
-        function setExplorerMode(mode) {
-            state.explorerMode = mode;
-            const venueBtn = document.getElementById('mode-btn-venue');
-            const bandBtn = document.getElementById('mode-btn-band');
-
-            if (mode === 'venue') {
-                venueBtn.classList.add('bg-indigo-600', 'text-white');
-                venueBtn.classList.remove('text-slate-400');
-                bandBtn.classList.remove('bg-indigo-600', 'text-white');
-                bandBtn.classList.add('text-slate-400');
-                document.getElementById('explorer-venue-panel').classList.remove('hidden');
-                document.getElementById('explorer-band-panel').classList.add('hidden');
-            } else {
-                bandBtn.classList.add('bg-indigo-600', 'text-white');
-                bandBtn.classList.remove('text-slate-400');
-                venueBtn.classList.remove('bg-indigo-600', 'text-white');
-                venueBtn.classList.add('text-slate-400');
-                document.getElementById('explorer-band-panel').classList.remove('hidden');
-                document.getElementById('explorer-venue-panel').classList.add('hidden');
-            }
-
-            populateExplorerEntityDropdown();
-            renderExplorer();
-        }
-
-        function populateExplorerEntityDropdown() {
-            const label = document.getElementById('explorer-entity-label');
-            const select = document.getElementById('explorer-entity-select');
-
-            if (state.explorerMode === 'venue') {
-                label.textContent = 'Select Venue (Unique Architectural Floor Plan)';
-                select.innerHTML = Object.values(VENUES).map(v => 
-                    `<option value="${v.id}">${v.name}</option>`
-                ).join('');
-            } else {
-                label.textContent = 'Select Band / Artist (Cross-Venue Tour Comparison)';
-                const uniqueBands = [...new Set(EVENTS.map(e => e.band))];
-                select.innerHTML = uniqueBands.map(b => 
-                    `<option value="${b}">${b}</option>`
-                ).join('');
-            }
-        }
-
         function renderHeatPinsLayer(reportsList) {
-            return reportsList.map(pt => {
+            const spatialReports = reportsList.filter(r => typeof r.x === 'number' && typeof r.y === 'number');
+            return spatialReports.map(pt => {
                 let neighbors = 0;
-                reportsList.forEach(other => {
+                spatialReports.forEach(other => {
                     if (Math.hypot(pt.x - other.x, pt.y - other.y) < 80) neighbors++;
                 });
 
@@ -1417,15 +1865,8 @@
                 let radius = 48;
                 let dotColor = '#818cf8';
 
-                if (neighbors >= 3) {
-                    grad = 'heatHigh';
-                    radius = 74;
-                    dotColor = '#f43f5e';
-                } else if (neighbors === 2) {
-                    grad = 'heatMed';
-                    radius = 60;
-                    dotColor = '#f59e0b';
-                }
+                if (neighbors >= 3) { grad = 'heatHigh'; radius = 74; dotColor = '#f43f5e'; }
+                else if (neighbors === 2) { grad = 'heatMed'; radius = 60; dotColor = '#f59e0b'; }
 
                 const newRing = pt.isNew
                     ? `<circle cx="${pt.x}" cy="${pt.y}" r="14" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="3 2" />`
@@ -1439,31 +1880,82 @@
             }).join('');
         }
 
-        function renderExplorer() {
-            const entityVal = document.getElementById('explorer-entity-select').value;
-            const typeFilter = document.getElementById('explorer-type-select').value;
+        function populateExplorerEntityDropdown() {
+            const label = document.getElementById('explorer-entity-label');
+            const select = document.getElementById('explorer-entity-select');
+            const allMapped = getAllMappedVenues();
 
             if (state.explorerMode === 'venue') {
-                renderVenueExplorer(entityVal, typeFilter);
+                label.textContent = 'Select Venue (Mapped Floor Plans & Text-Reported Venues)';
+                const mappedOpts = Object.values(allMapped).map(v =>
+                    `<option value="${v.id}">${escapeHTML(v.name)} [Floor Map]</option>`
+                );
+
+                // Also list any unmapped venues that have reports
+                const unmappedNames = [...new Set(
+                    state.reports
+                        .filter(r => !r.venueId || !allMapped[r.venueId])
+                        .map(r => r.venueName)
+                )];
+                const unmappedOpts = unmappedNames.map(name =>
+                    `<option value="unmapped::${escapeHTML(name)}">${escapeHTML(name)} [Text Descriptions]</option>`
+                );
+
+                select.innerHTML = [...mappedOpts, ...unmappedOpts].join('');
             } else {
-                renderBandExplorer(entityVal, typeFilter);
+                label.textContent = 'Select Band / Artist (Cross-Venue Tour Comparison)';
+                const uniqueBands = [...new Set(state.reports.map(r => r.band))];
+                select.innerHTML = uniqueBands.map(b =>
+                    `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`
+                ).join('');
             }
-            lucide.createIcons();
         }
 
-        function renderVenueExplorer(venueId, typeFilter) {
-            const venue = VENUES[venueId];
-            const venueReports = state.reports.filter(r => 
-                r.venueId === venueId && (typeFilter === 'ALL' || r.category === typeFilter)
-            );
+        function renderVenueExplorer(entityVal, typeFilter) {
+            const allMapped = getAllMappedVenues();
+            const isUnmappedKey = entityVal.startsWith('unmapped::');
+            const unmappedName = isUnmappedKey ? entityVal.replace('unmapped::', '') : null;
+            const venue = !isUnmappedKey ? allMapped[entityVal] : null;
 
-            document.getElementById('explorer-venue-heading').textContent = venue.name;
-            document.getElementById('explorer-venue-arch-note').textContent = `${venue.blueprintSource}: ${venue.architectureNote}`;
+            const venueReports = state.reports.filter(r => {
+                const matchesVenue = isUnmappedKey
+                    ? r.venueName === unmappedName
+                    : (r.venueId === entityVal || r.venueName === venue.name);
+                return matchesVenue && (typeFilter === 'ALL' || r.category === typeFilter);
+            });
+
+            const svgWrap = document.getElementById('explorer-mapped-svg-wrap');
+            const unmappedListWrap = document.getElementById('explorer-unmapped-list-wrap');
+
+            if (venue) {
+                document.getElementById('explorer-venue-heading').textContent = venue.name;
+                document.getElementById('explorer-venue-arch-note').textContent = `${venue.blueprintSource}: ${venue.architectureNote}`;
+                svgWrap.classList.remove('hidden');
+                unmappedListWrap.classList.add('hidden');
+                const svg = document.getElementById('explorer-floor-svg');
+                svg.innerHTML = buildBaseFloorSVG(venue.id, false) + renderHeatPinsLayer(venueReports);
+            } else {
+                document.getElementById('explorer-venue-heading').textContent = unmappedName;
+                document.getElementById('explorer-venue-arch-note').textContent = 'Unmapped Venue — Reports logged with structured text location descriptions';
+                svgWrap.classList.add('hidden');
+                unmappedListWrap.classList.remove('hidden');
+
+                const cardsEl = document.getElementById('explorer-unmapped-text-cards');
+                cardsEl.innerHTML = venueReports.length === 0
+                    ? `<p class="text-xs text-slate-500">No text reports match the selected filter.</p>`
+                    : venueReports.map(r => `
+                        <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-indigo-300">${escapeHTML(r.zone)}</span>
+                                <span class="text-slate-400 font-mono">${escapeHTML(r.date || '')}</span>
+                            </div>
+                            <p class="text-xs text-slate-200">"${escapeHTML(r.description || 'No additional description')}"</p>
+                            <div class="text-[11px] text-slate-400">${escapeHTML(r.band)} • ${escapeHTML(r.category)}</div>
+                        </div>
+                    `).join('');
+            }
+
             document.getElementById('explorer-venue-count').textContent = `${venueReports.length} Matching Report${venueReports.length === 1 ? '' : 's'}`;
-
-            // Render Unique Venue Floor Plan + Filtered Heat Pins
-            const svg = document.getElementById('explorer-floor-svg');
-            svg.innerHTML = buildBaseFloorSVG(venueId, false) + renderHeatPinsLayer(venueReports);
 
             // Category Breakdown Bars
             const counts = {};
@@ -1471,15 +1963,14 @@
             const sortedCats = Object.entries(counts).sort((a, b) => b[1] - a[1]);
 
             const barsEl = document.getElementById('venue-category-bars');
-            if (sortedCats.length === 0) {
-                barsEl.innerHTML = `<p class="text-xs text-slate-500">No reports match the selected harassment filter at this venue.</p>`;
-            } else {
-                barsEl.innerHTML = sortedCats.map(([cat, count]) => {
+            barsEl.innerHTML = sortedCats.length === 0
+                ? `<p class="text-xs text-slate-500">No reports match the selected harassment filter at this venue.</p>`
+                : sortedCats.map(([cat, count]) => {
                     const pct = Math.round((count / venueReports.length) * 100);
                     return `
                         <div class="space-y-1">
                             <div class="flex items-center justify-between text-xs">
-                                <span class="text-slate-200 font-medium">${cat}</span>
+                                <span class="text-slate-200 font-medium">${escapeHTML(cat)}</span>
                                 <span class="font-mono text-slate-400">${count} (${pct}%)</span>
                             </div>
                             <div class="w-full h-2 rounded-full bg-slate-950 overflow-hidden">
@@ -1488,70 +1979,89 @@
                         </div>
                     `;
                 }).join('');
-            }
 
-            // Events Logged at This Venue
-            const venueEvents = EVENTS.filter(e => e.venueId === venueId);
+            // Group Events Logged at This Venue
+            const showMap = new Map();
+            venueReports.forEach(r => {
+                const key = `${r.band}||${r.date}`;
+                showMap.set(key, (showMap.get(key) || 0) + 1);
+            });
+
             const eventsListEl = document.getElementById('venue-events-list');
-            eventsListEl.innerHTML = venueEvents.map(evt => {
-                const countForEvt = venueReports.filter(r => r.eventId === evt.id).length;
-                return `
-                    <div class="p-3 rounded-xl bg-slate-950 border border-slate-800/90 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="font-semibold text-white">${evt.band}</div>
-                            <div class="text-[11px] text-slate-400">${evt.date} • ${evt.tour}</div>
+            eventsListEl.innerHTML = showMap.size === 0
+                ? `<p class="text-xs text-slate-500">No shows logged for this filter.</p>`
+                : [...showMap.entries()].map(([key, count]) => {
+                    const [band, date] = key.split('||');
+                    return `
+                        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800/90 flex items-center justify-between gap-2">
+                            <div>
+                                <div class="font-semibold text-white">${escapeHTML(band)}</div>
+                                <div class="text-[11px] text-slate-400">${escapeHTML(date || 'Date N/A')}</div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 font-mono text-xs text-slate-300">${count}</span>
                         </div>
-                        <span class="px-2.5 py-1 rounded-md bg-slate-900 border border-slate-800 font-mono text-xs text-slate-300">
-                            ${countForEvt}
-                        </span>
-                    </div>
-                `;
-            }).join('');
+                    `;
+                }).join('');
         }
 
         function renderBandExplorer(bandName, typeFilter) {
-            const bandEvents = EVENTS.filter(e => e.band === bandName);
-            const bandReports = state.reports.filter(r => 
+            const allMapped = getAllMappedVenues();
+            const bandReports = state.reports.filter(r =>
                 r.band === bandName && (typeFilter === 'ALL' || r.category === typeFilter)
             );
 
+            // Group by Venue + Date
+            const stopsMap = new Map();
+            bandReports.forEach(r => {
+                const key = `${r.venueName}||${r.date || ''}`;
+                if (!stopsMap.has(key)) stopsMap.set(key, []);
+                stopsMap.get(key).push(r);
+            });
+
             document.getElementById('explorer-band-heading').textContent = `${bandName} — Tour Safety Overview`;
             document.getElementById('explorer-band-sub').textContent = typeFilter === 'ALL'
-                ? `Comparing all user-submitted incident reports across ${bandEvents.length} tour stops.`
-                : `Filtered by "${typeFilter}" across ${bandEvents.length} tour stops.`;
+                ? `Comparing all user-submitted incident reports across ${stopsMap.size} tour stop(s).`
+                : `Filtered by "${typeFilter}" across ${stopsMap.size} tour stop(s).`;
             document.getElementById('band-total-reports').textContent = bandReports.length;
-            document.getElementById('band-tour-stops').textContent = bandEvents.length;
+            document.getElementById('band-tour-stops').textContent = stopsMap.size;
 
             const grid = document.getElementById('band-tour-grid');
-            grid.innerHTML = bandEvents.map(evt => {
-                const venue = VENUES[evt.venueId];
-                const stopReports = bandReports.filter(r => r.eventId === evt.id);
-                const topZone = stopReports.length > 0 ? stopReports[0].zone : 'None logged';
+            grid.innerHTML = [...stopsMap.entries()].map(([key, stopReports]) => {
+                const [venueName, date] = key.split('||');
+                const sample = stopReports[0];
+                const mappedVenue = (sample.venueId && allMapped[sample.venueId]) || findMappedVenueByName(venueName);
+                const topZone = stopReports[0]?.zone || 'None logged';
+
+                const visualBox = mappedVenue
+                    ? `<div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-800">
+                           <svg viewBox="0 0 800 600" class="w-full h-full">
+                               ${buildBaseFloorSVG(mappedVenue.id, false)}
+                               ${renderHeatPinsLayer(stopReports)}
+                           </svg>
+                       </div>`
+                    : `<div class="w-full aspect-[4/3] rounded-2xl bg-slate-950 border border-slate-800 p-4 flex flex-col justify-center space-y-2">
+                           <span class="text-[11px] font-semibold text-amber-400 flex items-center gap-1.5"><i data-lucide="map-pin-off" class="w-3.5 h-3.5"></i> Unmapped Venue (Text Reports)</span>
+                           <p class="text-xs text-slate-300 line-clamp-3">"${escapeHTML(sample.description || sample.zone)}"</p>
+                       </div>`;
+
+                const targetSelectVal = mappedVenue ? mappedVenue.id : `unmapped::${venueName}`;
 
                 return `
                     <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 flex flex-col justify-between space-y-4">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <span class="text-[11px] font-mono text-indigo-400 uppercase">${evt.date}</span>
-                                <h4 class="font-bold text-white text-base">${venue.name}</h4>
+                                <span class="text-[11px] font-mono text-indigo-400 uppercase">${escapeHTML(date)}</span>
+                                <h4 class="font-bold text-white text-base">${escapeHTML(venueName)}</h4>
                             </div>
                             <span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs font-semibold text-white shrink-0">
                                 ${stopReports.length} report${stopReports.length === 1 ? '' : 's'}
                             </span>
                         </div>
-
-                        <!-- Mini Unique Floor Plan SVG for this Tour Stop -->
-                        <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-800">
-                            <svg viewBox="0 0 800 600" class="w-full h-full">
-                                ${buildBaseFloorSVG(venue.id, false)}
-                                ${renderHeatPinsLayer(stopReports)}
-                            </svg>
-                        </div>
-
+                        ${visualBox}
                         <div class="text-xs text-slate-400 flex items-center justify-between pt-1 border-t border-slate-800/80">
-                            <span>Primary Zone: <strong class="text-slate-200">${topZone}</strong></span>
-                            <button onclick="inspectVenueFromBand('${venue.id}')" class="text-indigo-400 hover:text-indigo-300 font-medium">
-                                Inspect Venue →
+                            <span class="truncate pr-2">Primary Zone: <strong class="text-slate-200">${escapeHTML(topZone)}</strong></span>
+                            <button onclick="inspectVenueFromBand('${escapeHTML(targetSelectVal).replace(/'/g, "\\'")}')" class="text-indigo-400 hover:text-indigo-300 font-medium shrink-0">
+                                Inspect →
                             </button>
                         </div>
                     </div>
@@ -1559,14 +2069,328 @@
             }).join('');
         }
 
-        function inspectVenueFromBand(venueId) {
+        function inspectVenueFromBand(selectVal) {
             setExplorerMode('venue');
-            document.getElementById('explorer-entity-select').value = venueId;
+            document.getElementById('explorer-entity-select').value = selectVal;
             renderExplorer();
         }
 
+        // =========================================================================
+        // 8. SECRET ADMIN AUTHENTICATION & INTERACTIVE VENUE MAP EDITOR
+        // =========================================================================
+        function openAdminLoginOrEditor() {
+            if (state.isAdminAuthenticated) {
+                navigateTo('admin');
+                initAdminEditor();
+            } else {
+                document.getElementById('admin-user-input').value = '';
+                document.getElementById('admin-pass-input').value = '';
+                document.getElementById('admin-login-error').classList.add('hidden');
+                document.getElementById('admin-login-modal').classList.remove('hidden');
+            }
+        }
+
+        function closeAdminLoginModal() {
+            document.getElementById('admin-login-modal').classList.add('hidden');
+        }
+
+        function handleAdminLoginSubmit(e) {
+            e.preventDefault();
+            const u = document.getElementById('admin-user-input').value.trim();
+            const p = document.getElementById('admin-pass-input').value;
+            if (u === 'OpenC4' && p === 'LewdCh4t') {
+                state.isAdminAuthenticated = true;
+                sessionStorage.setItem('safestage_admin_auth', '1');
+                document.getElementById('nav-admin').classList.remove('hidden');
+                closeAdminLoginModal();
+                navigateTo('admin');
+                initAdminEditor();
+                showToast('Admin session unlocked', 'success');
+            } else {
+                document.getElementById('admin-login-error').classList.remove('hidden');
+            }
+        }
+
+        function logoutAdmin() {
+            state.isAdminAuthenticated = false;
+            sessionStorage.removeItem('safestage_admin_auth');
+            document.getElementById('nav-admin').classList.add('hidden');
+            navigateTo('home');
+            showToast('Signed out of Admin Portal', 'info');
+        }
+
+        // Admin Editor State
+        const adminEditor = {
+            editingVenueId: null,
+            zones: [],
+            selectedZoneIndex: -1,
+            dragging: false,
+            dragOffsetX: 0,
+            dragOffsetY: 0
+        };
+
+        function initAdminEditor() {
+            refreshAdminExistingVenuesDropdown();
+            if (adminEditor.zones.length === 0) {
+                resetAdminEditorCanvas();
+            } else {
+                renderAdminEditorSVG();
+            }
+        }
+
+        function refreshAdminExistingVenuesDropdown() {
+            const customMap = loadCustomVenuesFromStorage();
+            const select = document.getElementById('admin-existing-venue-select');
+            select.innerHTML = `<option value="">-- Create New Venue Map --</option>` +
+                Object.values(customMap).map(v => `<option value="${v.id}">${escapeHTML(v.name)}</option>`).join('');
+        }
+
+        function resetAdminEditorCanvas() {
+            adminEditor.editingVenueId = null;
+            adminEditor.selectedZoneIndex = -1;
+            document.getElementById('admin-existing-venue-select').value = '';
+            document.getElementById('admin-venue-name').value = '';
+            document.getElementById('admin-arch-note').value = '';
+            adminEditor.zones = [
+                { label: 'Main Stage', type: 'stage', x: 240, y: 40, w: 320, h: 75 },
+                { label: 'Standing Floor', type: 'floor', x: 180, y: 135, w: 440, h: 270 },
+                { label: 'Main Bar', type: 'bar', x: 180, y: 425, w: 440, h: 65 }
+            ];
+            syncAdminInspectorUI();
+            renderAdminEditorSVG();
+        }
+
+        function loadCustomVenueIntoEditor(venueId) {
+            if (!venueId) {
+                resetAdminEditorCanvas();
+                return;
+            }
+            const customMap = loadCustomVenuesFromStorage();
+            const v = customMap[venueId];
+            if (!v) return;
+            adminEditor.editingVenueId = v.id;
+            adminEditor.zones = JSON.parse(JSON.stringify(v.zones || []));
+            adminEditor.selectedZoneIndex = -1;
+            document.getElementById('admin-venue-name').value = v.name;
+            document.getElementById('admin-arch-note').value = v.architectureNote;
+            syncAdminInspectorUI();
+            renderAdminEditorSVG();
+        }
+
+        let adminSearchTimer = null;
+        function handleAdminVenueSearch(query) {
+            const listEl = document.getElementById('admin-venue-suggestions');
+            if (query.trim().length < 2) {
+                listEl.classList.add('hidden');
+                return;
+            }
+            clearTimeout(adminSearchTimer);
+            adminSearchTimer = setTimeout(async () => {
+                let places = [];
+                try {
+                    const resp = await fetch(`https://musicbrainz.org/ws/2/place/?query=${encodeURIComponent(query)}&limit=5&fmt=json`, { headers: { 'Accept': 'application/json' } });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        places = (data.places || []).map(p => `${p.name}${p.area ? ` (${p.area.name})` : ''}`);
+                    }
+                } catch (e) {}
+                if (places.length === 0) {
+                    places = FALLBACK_PLACES.filter(p => p.name.toLowerCase().includes(query.toLowerCase())).map(p => p.name);
+                }
+                if (places.length === 0) {
+                    listEl.classList.add('hidden');
+                    return;
+                }
+                listEl.innerHTML = places.map(name => `
+                    <button type="button" onclick="document.getElementById('admin-venue-name').value='${escapeHTML(name).replace(/'/g, "\\'")}'; document.getElementById('admin-venue-suggestions').classList.add('hidden');"
+                            class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-slate-900">
+                        ${escapeHTML(name)}
+                    </button>
+                `).join('');
+                listEl.classList.remove('hidden');
+            }, 300);
+        }
+
+        function adminAddZone() {
+            const label = document.getElementById('admin-new-zone-label').value.trim() || 'New Zone';
+            const type = document.getElementById('admin-new-zone-type').value;
+            adminEditor.zones.push({
+                label,
+                type,
+                x: 280,
+                y: 220,
+                w: 220,
+                h: 90
+            });
+            document.getElementById('admin-new-zone-label').value = '';
+            adminEditor.selectedZoneIndex = adminEditor.zones.length - 1;
+            syncAdminInspectorUI();
+            renderAdminEditorSVG();
+        }
+
+        function adminSelectZone(idx, evt) {
+            evt.stopPropagation();
+            adminEditor.selectedZoneIndex = idx;
+            const svg = document.getElementById('admin-editor-svg');
+            const rect = svg.getBoundingClientRect();
+            const ptrX = (evt.clientX - rect.left) * (800 / rect.width);
+            const ptrY = (evt.clientY - rect.top) * (600 / rect.height);
+            const z = adminEditor.zones[idx];
+            adminEditor.dragging = true;
+            adminEditor.dragOffsetX = ptrX - z.x;
+            adminEditor.dragOffsetY = ptrY - z.y;
+            syncAdminInspectorUI();
+            renderAdminEditorSVG();
+        }
+
+        function adminCanvasPointerMove(evt) {
+            if (!adminEditor.dragging || adminEditor.selectedZoneIndex < 0) return;
+            const svg = document.getElementById('admin-editor-svg');
+            const rect = svg.getBoundingClientRect();
+            const ptrX = (evt.clientX - rect.left) * (800 / rect.width);
+            const ptrY = (evt.clientY - rect.top) * (600 / rect.height);
+            const z = adminEditor.zones[adminEditor.selectedZoneIndex];
+
+            z.x = Math.max(45, Math.min(755 - z.w, Math.round((ptrX - adminEditor.dragOffsetX) / 5) * 5));
+            z.y = Math.max(30, Math.min(570 - z.h, Math.round((ptrY - adminEditor.dragOffsetY) / 5) * 5));
+            syncAdminInspectorUI();
+            renderAdminEditorSVG();
+        }
+
+        function adminCanvasPointerUp() {
+            adminEditor.dragging = false;
+        }
+
+        function syncAdminInspectorUI() {
+            const idx = adminEditor.selectedZoneIndex;
+            const noMsg = document.getElementById('admin-no-zone-msg');
+            const controls = document.getElementById('admin-zone-controls');
+            const delBtn = document.getElementById('admin-delete-zone-btn');
+
+            if (idx < 0 || !adminEditor.zones[idx]) {
+                noMsg.classList.remove('hidden');
+                controls.classList.add('hidden');
+                delBtn.classList.add('hidden');
+                return;
+            }
+            const z = adminEditor.zones[idx];
+            noMsg.classList.add('hidden');
+            controls.classList.remove('hidden');
+            delBtn.classList.remove('hidden');
+
+            document.getElementById('admin-edit-label').value = z.label;
+            document.getElementById('admin-edit-x').value = z.x;
+            document.getElementById('admin-edit-y').value = z.y;
+            document.getElementById('admin-edit-w').value = z.w;
+            document.getElementById('admin-edit-h').value = z.h;
+        }
+
+        function adminUpdateSelectedZone() {
+            const idx = adminEditor.selectedZoneIndex;
+            if (idx < 0 || !adminEditor.zones[idx]) return;
+            const z = adminEditor.zones[idx];
+            z.label = document.getElementById('admin-edit-label').value || 'Zone';
+            z.x = Math.max(45, Math.min(720, parseInt(document.getElementById('admin-edit-x').value, 10) || 45));
+            z.y = Math.max(30, Math.min(530, parseInt(document.getElementById('admin-edit-y').value, 10) || 30));
+            z.w = Math.max(40, Math.min(710, parseInt(document.getElementById('admin-edit-w').value, 10) || 80));
+            z.h = Math.max(35, Math.min(540, parseInt(document.getElementById('admin-edit-h').value, 10) || 60));
+            renderAdminEditorSVG();
+        }
+
+        function adminDeleteSelectedZone() {
+            const idx = adminEditor.selectedZoneIndex;
+            if (idx < 0) return;
+            adminEditor.zones.splice(idx, 1);
+            adminEditor.selectedZoneIndex = -1;
+            syncAdminInspectorUI();
+            renderAdminEditorSVG();
+        }
+
+        function renderAdminEditorSVG() {
+            const svg = document.getElementById('admin-editor-svg');
+            const zonesHTML = adminEditor.zones.map((z, idx) => {
+                const st = ZONE_STYLES[z.type] || ZONE_STYLES.floor;
+                const isSelected = idx === adminEditor.selectedZoneIndex;
+                const cx = Math.round(z.x + z.w / 2);
+                const cy = Math.round(z.y + z.h / 2) + 4;
+                return `
+                    <g onpointerdown="adminSelectZone(${idx}, event)" class="cursor-move">
+                        <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="8"
+                              fill="${st.fill}" fill-opacity="${st.opacity}"
+                              stroke="${isSelected ? '#ffffff' : st.stroke}"
+                              stroke-width="${isSelected ? '3' : '1.75'}"
+                              stroke-dasharray="${isSelected ? '6 3' : 'none'}" />
+                        <text x="${cx}" y="${cy}" text-anchor="middle" fill="${st.text}" font-weight="600" font-size="12" pointer-events="none">
+                            ${escapeHTML(z.label.toUpperCase())}
+                        </text>
+                    </g>
+                `;
+            }).join('');
+
+            svg.innerHTML = `
+                <defs>
+                    <pattern id="admin-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.8" opacity="0.6"/>
+                    </pattern>
+                </defs>
+                <rect width="800" height="600" fill="url(#admin-grid)" />
+                <rect x="40" y="25" width="720" height="550" rx="16" fill="#0f172a" stroke="#334155" stroke-width="3" />
+                ${zonesHTML}
+            `;
+        }
+
+        function saveAdminVenueMap() {
+            const name = document.getElementById('admin-venue-name').value.trim();
+            const note = document.getElementById('admin-arch-note').value.trim() || 'Curator-mapped venue floor plan';
+            if (!name) {
+                showToast('Please enter a Venue Name before saving.', 'error');
+                return;
+            }
+            if (adminEditor.zones.length === 0) {
+                showToast('Please add at least one zone to the floor map.', 'error');
+                return;
+            }
+
+            const id = adminEditor.editingVenueId || ('custom-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
+            const stored = JSON.parse(localStorage.getItem('safestage_custom_venues') || '[]');
+            const filtered = stored.filter(v => v.id !== id);
+            filtered.push({
+                id,
+                name,
+                architectureNote: note,
+                zones: adminEditor.zones
+            });
+            localStorage.setItem('safestage_custom_venues', JSON.stringify(filtered));
+            adminEditor.editingVenueId = id;
+
+            // Link any existing unmapped reports for this venue name to the newly created map
+            state.reports.forEach(r => {
+                if (!r.venueId && r.venueName.toLowerCase() === name.toLowerCase()) {
+                    r.venueId = id;
+                }
+            });
+
+            refreshAdminExistingVenuesDropdown();
+            document.getElementById('admin-existing-venue-select').value = id;
+            showToast(`Published floor plan for "${name}"`, 'success');
+        }
+
+        function exportCustomVenuesJSON() {
+            const data = localStorage.getItem('safestage_custom_venues') || '[]';
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'safestage-custom-venues.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
         // Initialize App
-        initEventDropdown();
+        if (state.isAdminAuthenticated) {
+            document.getElementById('nav-admin').classList.remove('hidden');
+        }
+        document.getElementById('event-date-input').valueAsDate = new Date();
         navigateTo('home');
     </script>
 </body>

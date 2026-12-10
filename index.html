@@ -64,7 +64,7 @@
     <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
             <!-- Brand Logo -->
-            <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
+            <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none shrink-0">
                 <div class="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 group-hover:bg-indigo-500/25 transition-colors">
                     <i data-lucide="shield-check" class="w-5 h-5"></i>
                 </div>
@@ -76,18 +76,18 @@
 
             <!-- Navigation Tabs -->
             <nav class="flex items-center gap-1 sm:gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
-                <button id="nav-home" onclick="navigateTo('home')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white">
+                <button type="button" id="nav-home" onclick="navigateTo('home')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white">
                     Overview & Terms
                 </button>
-                <button id="nav-report" onclick="navigateTo('report')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
+                <button type="button" id="nav-report" onclick="navigateTo('report')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
                     <i data-lucide="plus-circle" class="w-3.5 h-3.5 text-indigo-400"></i>
                     <span>Submit Report</span>
                 </button>
-                <button id="nav-explorer" onclick="navigateTo('explorer')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
+                <button type="button" id="nav-explorer" onclick="navigateTo('explorer')" class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-300 hover:text-white flex items-center gap-1.5">
                     <i data-lucide="bar-chart-2" class="w-3.5 h-3.5 text-amber-400"></i>
                     <span>Data Explorer</span>
                 </button>
-                <button id="nav-admin" onclick="navigateTo('admin')" class="hidden px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-emerald-300 hover:text-white flex items-center gap-1.5">
+                <button type="button" id="nav-admin" onclick="navigateTo('admin')" class="hidden px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-emerald-300 hover:text-white flex items-center gap-1.5">
                     <i data-lucide="pen-tool" class="w-3.5 h-3.5 text-emerald-400"></i>
                     <span>Map Editor</span>
                 </button>
@@ -124,11 +124,11 @@
                     </p>
 
                     <div class="pt-1 flex flex-col sm:flex-row gap-3.5">
-                        <button onclick="navigateTo('report')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-950/50 transition-all flex items-center justify-center gap-2.5">
+                        <button type="button" onclick="navigateTo('report')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-950/50 transition-all flex items-center justify-center gap-2.5">
                             <i data-lucide="shield-alert" class="w-5 h-5"></i>
                             <span>Submit an Anonymous Report</span>
                         </button>
-                        <button onclick="navigateTo('explorer')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-750 border border-slate-700 text-slate-100 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2.5">
+                        <button type="button" onclick="navigateTo('explorer')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-750 border border-slate-700 text-slate-100 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2.5">
                             <i data-lucide="layers" class="w-5 h-5 text-amber-400"></i>
                             <span>Explore Data by Venue or Band</span>
                         </button>
@@ -369,7 +369,7 @@
                     </label>
 
                     <!-- Validate Button -->
-                    <button onclick="verifyTicketEligibility()" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-950/50 transition-all flex items-center justify-center gap-2">
+                    <button type="button" onclick="verifyTicketEligibility()" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-950/50 transition-all flex items-center justify-center gap-2">
                         <span>Verify Ticket & Continue to Venue Location</span>
                         <i data-lucide="arrow-right" class="w-4 h-4"></i>
                     </button>
@@ -389,7 +389,7 @@
                             Tap anywhere on the architectural floor plan below to mark where the incident occurred.
                         </p>
                     </div>
-                    <button onclick="goToReportStep(1)" class="self-start sm:self-center text-xs text-slate-400 hover:text-white flex items-center gap-1.5 bg-slate-800 px-3 py-2 rounded-lg border border-slate-700">
+                    <button type="button" onclick="goToReportStep(1)" class="self-start sm:self-center text-xs text-slate-400 hover:text-white flex items-center gap-1.5 bg-slate-800 px-3 py-2 rounded-lg border border-slate-700">
                         <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
                         <span>Change Event / Ticket</span>
                     </button>
@@ -436,7 +436,7 @@
                             </div>
                         </div>
 
-                        <button id="confirm-pin-btn" disabled onclick="goToReportStep(3)" class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed hover:bg-indigo-500 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                        <button type="button" id="confirm-pin-btn" disabled onclick="goToReportStep(3)" class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed hover:bg-indigo-500 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
                             <span>Confirm Pin Location</span>
                             <i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
@@ -497,7 +497,7 @@
                         </div>
                         <h2 class="text-2xl font-bold text-white mt-0.5">Incident Type & Context</h2>
                     </div>
-                    <button onclick="goToReportStep(2)" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 bg-slate-800 px-3 py-2 rounded-lg border border-slate-700">
+                    <button type="button" onclick="goToReportStep(2)" class="text-xs text-slate-400 hover:text-white flex items-center gap-1 bg-slate-800 px-3 py-2 rounded-lg border border-slate-700">
                         <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-400"></i>
                         <span>Adjust Pin</span>
                     </button>
@@ -581,7 +581,7 @@
                     <textarea id="incident-notes" rows="3" placeholder="e.g. Blind spot behind the pillar near the bar; no welfare staff visible..." class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 text-white placeholder:text-slate-600 p-3.5 text-sm outline-none"></textarea>
                 </div>
 
-                <button onclick="submitAnonymousReport()" class="w-full py-4 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-base shadow-lg shadow-indigo-950/60 transition-all flex items-center justify-center gap-2">
+                <button type="button" onclick="submitAnonymousReport()" class="w-full py-4 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-base shadow-lg shadow-indigo-950/60 transition-all flex items-center justify-center gap-2">
                     <i data-lucide="send" class="w-4 h-4"></i>
                     <span>Submit Verified Anonymous Report</span>
                 </button>
@@ -604,18 +604,18 @@
                     <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold block">Anonymous Submission Reference</span>
                     <div class="flex items-center justify-center gap-3">
                         <code id="receipt-code-display" class="text-xl sm:text-2xl font-mono font-bold text-indigo-400 tracking-wider">SAFE-8841-K9</code>
-                        <button onclick="copyReceiptCode()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" title="Copy Reference">
+                        <button type="button" onclick="copyReceiptCode()" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" title="Copy Reference">
                             <i data-lucide="copy" class="w-4 h-4"></i>
                         </button>
                     </div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                    <button onclick="jumpToExplorerAfterSubmit()" class="flex-1 py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                    <button type="button" onclick="jumpToExplorerAfterSubmit()" class="flex-1 py-3.5 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2">
                         <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
                         <span>View in Data Explorer</span>
                     </button>
-                    <button onclick="resetReportFlow()" class="py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition-all">
+                    <button type="button" onclick="resetReportFlow()" class="py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition-all">
                         Return to Overview
                     </button>
                 </div>
@@ -643,11 +643,11 @@
 
                     <!-- Primary Organization Mode Toggle: BY VENUE vs BY BAND / EVENT -->
                     <div class="inline-flex p-1 rounded-xl bg-slate-950 border border-slate-800 self-start lg:self-center shrink-0">
-                        <button id="mode-btn-venue" onclick="setExplorerMode('venue')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white flex items-center gap-2">
+                        <button type="button" id="mode-btn-venue" onclick="setExplorerMode('venue')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white flex items-center gap-2">
                             <i data-lucide="building-2" class="w-4 h-4"></i>
                             <span>Organize by Venue</span>
                         </button>
-                        <button id="mode-btn-band" onclick="setExplorerMode('band')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white flex items-center gap-2">
+                        <button type="button" id="mode-btn-band" onclick="setExplorerMode('band')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-white flex items-center gap-2">
                             <i data-lucide="music" class="w-4 h-4"></i>
                             <span>Organize by Band / Tour</span>
                         </button>
@@ -802,11 +802,11 @@
                     </p>
                 </div>
                 <div class="flex items-center gap-2 self-start sm:self-center">
-                    <button onclick="exportCustomVenuesJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5">
+                    <button type="button" onclick="exportCustomVenuesJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
                         <span>Export JSON</span>
                     </button>
-                    <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/30 text-xs font-medium text-rose-200 flex items-center gap-1.5">
+                    <button type="button" onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/60 border border-rose-500/30 text-xs font-medium text-rose-200 flex items-center gap-1.5">
                         <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                         <span>Sign Out</span>
                     </button>
@@ -926,7 +926,7 @@
                     <i data-lucide="lock" class="w-4 h-4 text-indigo-400"></i>
                     <span>Staff / Map Curator Access</span>
                 </div>
-                <button onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-white p-1">
+                <button type="button" onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-white p-1">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -956,7 +956,7 @@
             </div>
             <div class="flex items-center gap-4">
                 <span>One report per ticket per event</span>
-                <button onclick="openAdminLoginOrEditor()" class="text-slate-600 hover:text-slate-400 transition-colors">
+                <button type="button" onclick="openAdminLoginOrEditor()" class="text-slate-600 hover:text-slate-400 transition-colors">
                     Admin Portal
                 </button>
             </div>
@@ -965,7 +965,218 @@
 
     <!-- Application Logic & Unique Venue Blueprints -->
     <script>
-        lucide.createIcons();
+        // =========================================================================
+        // 0. CORE UI NAVIGATION, TOASTS & MISSING HANDLER RESTORATION
+        // =========================================================================
+        function showToast(message, variant = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const palette = {
+                success: { bg: 'bg-emerald-950/95', border: 'border-emerald-500/40', text: 'text-emerald-200', icon: 'check-circle-2', iconColor: 'text-emerald-400' },
+                error:   { bg: 'bg-rose-950/95',    border: 'border-rose-500/40',    text: 'text-rose-200',    icon: 'alert-circle',  iconColor: 'text-rose-400' },
+                info:    { bg: 'bg-slate-900/95',   border: 'border-indigo-500/40',  text: 'text-slate-200',   icon: 'info',          iconColor: 'text-indigo-400' }
+            };
+            const st = palette[variant] || palette.info;
+
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto animate-fade-in flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-2xl text-xs sm:text-sm font-medium ${st.bg} ${st.border} ${st.text}`;
+            toast.innerHTML = `
+                <i data-lucide="${st.icon}" class="w-4 h-4 shrink-0 ${st.iconColor}"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+            container.appendChild(toast);
+            if (window.lucide) lucide.createIcons();
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+                setTimeout(() => toast.remove(), 220);
+            }, 3200);
+        }
+
+        function navigateTo(viewName) {
+            const views = ['home', 'report', 'explorer', 'admin'];
+            if (!views.includes(viewName)) viewName = 'home';
+            if (viewName === 'admin' && !state.isAdminAuthenticated) {
+                openAdminLoginOrEditor();
+                return;
+            }
+
+            state.currentView = viewName;
+
+            views.forEach(v => {
+                const section = document.getElementById(`view-${v}`);
+                if (section) section.classList.toggle('hidden', v !== viewName);
+
+                const navBtn = document.getElementById(`nav-${v}`);
+                if (navBtn) {
+                    if (v === viewName) {
+                        navBtn.classList.add('bg-slate-800', 'text-white');
+                        navBtn.classList.remove('text-slate-300', 'text-slate-400');
+                    } else {
+                        navBtn.classList.remove('bg-slate-800', 'text-white');
+                        if (v === 'admin') navBtn.classList.add('text-emerald-300');
+                        else navBtn.classList.add('text-slate-300');
+                    }
+                }
+            });
+
+            if (viewName === 'report') {
+                goToReportStep(state.reportStep || 1);
+            } else if (viewName === 'explorer') {
+                syncExplorerModeButtons();
+                populateExplorerEntityDropdown();
+                renderExplorer();
+            } else if (viewName === 'admin') {
+                initAdminEditor();
+            }
+
+            if (window.lucide) lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function handleMapClick(evt) {
+            const svg = document.getElementById('report-floor-svg');
+            if (!svg) return;
+            const rect = svg.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const x = ((evt.clientX - rect.left) / rect.width) * 800;
+            const y = ((evt.clientY - rect.top) / rect.height) * 600;
+            placePinOnMap(x, y);
+        }
+
+        function selectCategory(btnEl, categoryLabel) {
+            state.selectedCategory = categoryLabel;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-500/10', 'ring-1', 'ring-indigo-500');
+                btn.classList.add('border-slate-800', 'bg-slate-950');
+            });
+            if (btnEl) {
+                btnEl.classList.remove('border-slate-800', 'bg-slate-950');
+                btnEl.classList.add('border-indigo-500', 'bg-indigo-500/10', 'ring-1', 'ring-indigo-500');
+            }
+        }
+
+        function copyReceiptCode() {
+            const codeEl = document.getElementById('receipt-code-display');
+            if (!codeEl) return;
+            const code = codeEl.textContent.trim();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).catch(() => {});
+            }
+            showToast(`Copied reference ${code}`, 'success');
+        }
+
+        function resetReportStateOnly() {
+            state.reportStep = 1;
+            state.bandName = '';
+            state.venueName = '';
+            state.matchedVenueId = null;
+            state.activeTicketHashKey = null;
+            state.pin = null;
+            state.selectedUnmappedArea = null;
+            state.selectedCategory = null;
+
+            const bandInput = document.getElementById('band-input');
+            const venueInput = document.getElementById('venue-input');
+            const ticketInput = document.getElementById('ticket-input');
+            const ackBox = document.getElementById('disclaimer-ack');
+            const errBox = document.getElementById('ticket-error-box');
+            const availBanner = document.getElementById('venue-availability-banner');
+            const notesEl = document.getElementById('incident-notes');
+            const unmappedText = document.getElementById('unmapped-location-text');
+
+            if (bandInput) bandInput.value = '';
+            if (venueInput) venueInput.value = '';
+            if (ticketInput) ticketInput.value = '';
+            if (ackBox) ackBox.checked = false;
+            if (errBox) errBox.classList.add('hidden');
+            if (availBanner) availBanner.classList.add('hidden');
+            if (notesEl) notesEl.value = '';
+            if (unmappedText) unmappedText.value = '';
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-500/10', 'ring-1', 'ring-indigo-500');
+                btn.classList.add('border-slate-800', 'bg-slate-950');
+            });
+            document.querySelectorAll('.unmapped-tag-btn').forEach(btn => {
+                btn.classList.remove('border-indigo-500', 'bg-indigo-500/15', 'text-white');
+            });
+        }
+
+        function resetReportFlow() {
+            resetReportStateOnly();
+            navigateTo('home');
+        }
+
+        function syncExplorerModeButtons() {
+            const venueBtn = document.getElementById('mode-btn-venue');
+            const bandBtn = document.getElementById('mode-btn-band');
+            const venuePanel = document.getElementById('explorer-venue-panel');
+            const bandPanel = document.getElementById('explorer-band-panel');
+
+            if (state.explorerMode === 'band') {
+                venueBtn?.classList.remove('bg-indigo-600', 'text-white');
+                venueBtn?.classList.add('text-slate-400');
+                bandBtn?.classList.add('bg-indigo-600', 'text-white');
+                bandBtn?.classList.remove('text-slate-400');
+                venuePanel?.classList.add('hidden');
+                bandPanel?.classList.remove('hidden');
+            } else {
+                state.explorerMode = 'venue';
+                bandBtn?.classList.remove('bg-indigo-600', 'text-white');
+                bandBtn?.classList.add('text-slate-400');
+                venueBtn?.classList.add('bg-indigo-600', 'text-white');
+                venueBtn?.classList.remove('text-slate-400');
+                bandPanel?.classList.add('hidden');
+                venuePanel?.classList.remove('hidden');
+            }
+        }
+
+        function setExplorerMode(mode) {
+            state.explorerMode = mode === 'band' ? 'band' : 'venue';
+            syncExplorerModeButtons();
+            populateExplorerEntityDropdown();
+            renderExplorer();
+        }
+
+        function renderExplorer() {
+            const entitySelect = document.getElementById('explorer-entity-select');
+            const typeSelect = document.getElementById('explorer-type-select');
+            if (!entitySelect || !typeSelect) return;
+
+            if (!entitySelect.options.length) {
+                populateExplorerEntityDropdown();
+            }
+
+            const entityVal = entitySelect.value;
+            const typeFilter = typeSelect.value || 'ALL';
+
+            if (!entityVal) {
+                if (state.explorerMode === 'venue') {
+                    const venuePanel = document.getElementById('explorer-venue-panel');
+                    venuePanel?.classList.remove('hidden');
+                    document.getElementById('explorer-venue-heading').textContent = 'No Venues Available';
+                    document.getElementById('explorer-venue-count').textContent = '0 Matching Reports';
+                } else {
+                    document.getElementById('band-total-reports').textContent = '0';
+                    document.getElementById('band-tour-stops').textContent = '0';
+                    document.getElementById('band-tour-grid').innerHTML = `<p class="text-xs text-slate-400">No tour reports available yet.</p>`;
+                }
+                if (window.lucide) lucide.createIcons();
+                return;
+            }
+
+            if (state.explorerMode === 'band') {
+                renderBandExplorer(entityVal, typeFilter);
+            } else {
+                renderVenueExplorer(entityVal, typeFilter);
+            }
+
+            if (window.lucide) lucide.createIcons();
+        }
 
         // =========================================================================
         // 1. VENDOR-SPECIFIC TICKET FORMAT VALIDATORS
@@ -1260,15 +1471,13 @@
             currentView: 'home',
             reportStep: 1,
             isAdminAuthenticated: sessionStorage.getItem('safestage_admin_auth') === '1',
-            // Split Event Details
             bandName: '',
             eventDate: '',
             venueName: '',
-            matchedVenueId: null, // null if unmapped venue
+            matchedVenueId: null,
             activeTicketHashKey: null,
             usedTicketHashes: new Set(JSON.parse(localStorage.getItem('safestage_used_hashes') || '[]')),
-            // Location Details
-            pin: null, // { x, y, zone, isUnmappedText, description }
+            pin: null,
             selectedUnmappedArea: null,
             selectedCategory: null,
             explorerMode: 'venue',
@@ -1285,14 +1494,13 @@
             ]
         };
 
-        // Merge any user-created reports saved in localStorage
         try {
             const savedReports = JSON.parse(localStorage.getItem('safestage_user_reports') || '[]');
             if (savedReports.length) state.reports.push(...savedReports);
         } catch (e) {}
 
         function escapeHTML(str) {
-            return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+            return String(str).replace(/[&<>"']/g, m => ({ '&': '&', '<': '<', '>': '>', '"': '"', "'": ''' }[m]));
         }
 
         // =========================================================================
@@ -1326,9 +1534,7 @@
                             country: a.country || ''
                         }));
                     }
-                } catch (err) {
-                    // Fallback to local curated artists if network/rate limit occurs
-                }
+                } catch (err) {}
 
                 if (results.length === 0) {
                     const q = state.bandName.toLowerCase();
@@ -1411,7 +1617,6 @@
                         }));
                 }
 
-                // Deduplicate by venue name
                 const seen = new Set();
                 const combined = [...mappedMatches, ...mbMatches].filter(item => {
                     const key = item.name.toLowerCase();
@@ -1471,10 +1676,9 @@
                     <span class="flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4 text-amber-400 shrink-0"></i><span><strong>No Floor Map Yet:</strong> You will enter a text location description in Step 2.</span></span>
                 `;
             }
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
-        // Close dropdowns on outside click
         document.addEventListener('click', (e) => {
             if (!e.target.closest('#band-input') && !e.target.closest('#band-autocomplete-list')) {
                 document.getElementById('band-autocomplete-list')?.classList.add('hidden');
@@ -1538,7 +1742,7 @@
                     : TICKET_VENDORS[vendorKey].formatHint;
                 hintEl.innerHTML = `<span class="text-amber-300">${expected}</span>`;
             }
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         async function computeEventTicketHash(band, date, venue, ticketCode) {
@@ -1593,7 +1797,6 @@
             state.venueName = venue;
             state.activeTicketHashKey = hashKey;
 
-            // Purge raw ticket immediately
             document.getElementById('ticket-input').value = '';
             document.getElementById('ticket-live-icon').classList.add('hidden');
 
@@ -1663,7 +1866,7 @@
                     b.classList.remove('border-indigo-500', 'bg-indigo-500/15', 'text-white');
                 });
             }
-            lucide.createIcons();
+            if (window.lucide) lucide.createIcons();
         }
 
         function selectUnmappedAreaTag(btn, areaName) {
@@ -1706,8 +1909,10 @@
             state.pin = { x: clampedX, y: clampedY, zone: zoneName, isUnmappedText: false };
 
             const pinGroup = document.getElementById('user-pin-group');
-            pinGroup.setAttribute('transform', `translate(${clampedX}, ${clampedY})`);
-            pinGroup.classList.remove('hidden');
+            if (pinGroup) {
+                pinGroup.setAttribute('transform', `translate(${clampedX}, ${clampedY})`);
+                pinGroup.classList.remove('hidden');
+            }
 
             const pctX = Math.round((clampedX / 800) * 100);
             const pctY = Math.round((clampedY / 600) * 100);
@@ -1761,6 +1966,7 @@
                     document.getElementById('summary-zone-badge').querySelector('span').textContent = locText;
                 }
             }
+            if (window.lucide) lucide.createIcons();
         }
 
         function submitAnonymousReport() {
@@ -1783,11 +1989,11 @@
                 venueName: state.venueName,
                 band: state.bandName,
                 date: state.eventDate,
-                x: state.pin.x,
-                y: state.pin.y,
-                zone: state.pin.zone,
-                description: state.pin.description || '',
-                isUnmappedText: Boolean(state.pin.isUnmappedText),
+                x: state.pin ? state.pin.x : null,
+                y: state.pin ? state.pin.y : null,
+                zone: state.pin ? state.pin.zone : 'General Venue Floor',
+                description: state.pin ? (state.pin.description || '') : '',
+                isUnmappedText: Boolean(state.pin && state.pin.isUnmappedText),
                 category: state.selectedCategory,
                 time: timeWindow,
                 isNew: true
@@ -1814,7 +2020,7 @@
             state.explorerMode = 'venue';
             navigateTo('explorer');
             const select = document.getElementById('explorer-entity-select');
-            if ([...select.options].some(o => o.value === targetVenueKey)) {
+            if (select && [...select.options].some(o => o.value === targetVenueKey)) {
                 select.value = targetVenueKey;
             }
             renderExplorer();
@@ -1883,6 +2089,7 @@
         function populateExplorerEntityDropdown() {
             const label = document.getElementById('explorer-entity-label');
             const select = document.getElementById('explorer-entity-select');
+            if (!label || !select) return;
             const allMapped = getAllMappedVenues();
 
             if (state.explorerMode === 'venue') {
@@ -1891,7 +2098,6 @@
                     `<option value="${v.id}">${escapeHTML(v.name)} [Floor Map]</option>`
                 );
 
-                // Also list any unmapped venues that have reports
                 const unmappedNames = [...new Set(
                     state.reports
                         .filter(r => !r.venueId || !allMapped[r.venueId])
@@ -1920,7 +2126,7 @@
             const venueReports = state.reports.filter(r => {
                 const matchesVenue = isUnmappedKey
                     ? r.venueName === unmappedName
-                    : (r.venueId === entityVal || r.venueName === venue.name);
+                    : (r.venueId === entityVal || (venue && r.venueName === venue.name));
                 return matchesVenue && (typeFilter === 'ALL' || r.category === typeFilter);
             });
 
@@ -1935,7 +2141,7 @@
                 const svg = document.getElementById('explorer-floor-svg');
                 svg.innerHTML = buildBaseFloorSVG(venue.id, false) + renderHeatPinsLayer(venueReports);
             } else {
-                document.getElementById('explorer-venue-heading').textContent = unmappedName;
+                document.getElementById('explorer-venue-heading').textContent = unmappedName || entityVal;
                 document.getElementById('explorer-venue-arch-note').textContent = 'Unmapped Venue — Reports logged with structured text location descriptions';
                 svgWrap.classList.add('hidden');
                 unmappedListWrap.classList.remove('hidden');
@@ -1957,7 +2163,6 @@
 
             document.getElementById('explorer-venue-count').textContent = `${venueReports.length} Matching Report${venueReports.length === 1 ? '' : 's'}`;
 
-            // Category Breakdown Bars
             const counts = {};
             venueReports.forEach(r => { counts[r.category] = (counts[r.category] || 0) + 1; });
             const sortedCats = Object.entries(counts).sort((a, b) => b[1] - a[1]);
@@ -1980,7 +2185,6 @@
                     `;
                 }).join('');
 
-            // Group Events Logged at This Venue
             const showMap = new Map();
             venueReports.forEach(r => {
                 const key = `${r.band}||${r.date}`;
@@ -2010,7 +2214,6 @@
                 r.band === bandName && (typeFilter === 'ALL' || r.category === typeFilter)
             );
 
-            // Group by Venue + Date
             const stopsMap = new Map();
             bandReports.forEach(r => {
                 const key = `${r.venueName}||${r.date || ''}`;
@@ -2060,7 +2263,7 @@
                         ${visualBox}
                         <div class="text-xs text-slate-400 flex items-center justify-between pt-1 border-t border-slate-800/80">
                             <span class="truncate pr-2">Primary Zone: <strong class="text-slate-200">${escapeHTML(topZone)}</strong></span>
-                            <button onclick="inspectVenueFromBand('${escapeHTML(targetSelectVal).replace(/'/g, "\\'")}')" class="text-indigo-400 hover:text-indigo-300 font-medium shrink-0">
+                            <button type="button" onclick="inspectVenueFromBand('${escapeHTML(targetSelectVal).replace(/'/g, "\\'")}')" class="text-indigo-400 hover:text-indigo-300 font-medium shrink-0">
                                 Inspect →
                             </button>
                         </div>
@@ -2071,7 +2274,8 @@
 
         function inspectVenueFromBand(selectVal) {
             setExplorerMode('venue');
-            document.getElementById('explorer-entity-select').value = selectVal;
+            const select = document.getElementById('explorer-entity-select');
+            if (select) select.value = selectVal;
             renderExplorer();
         }
 
@@ -2087,6 +2291,7 @@
                 document.getElementById('admin-pass-input').value = '';
                 document.getElementById('admin-login-error').classList.add('hidden');
                 document.getElementById('admin-login-modal').classList.remove('hidden');
+                if (window.lucide) lucide.createIcons();
             }
         }
 
@@ -2119,7 +2324,6 @@
             showToast('Signed out of Admin Portal', 'info');
         }
 
-        // Admin Editor State
         const adminEditor = {
             editingVenueId: null,
             zones: [],
@@ -2141,6 +2345,7 @@
         function refreshAdminExistingVenuesDropdown() {
             const customMap = loadCustomVenuesFromStorage();
             const select = document.getElementById('admin-existing-venue-select');
+            if (!select) return;
             select.innerHTML = `<option value="">-- Create New Venue Map --</option>` +
                 Object.values(customMap).map(v => `<option value="${v.id}">${escapeHTML(v.name)}</option>`).join('');
         }
@@ -2363,7 +2568,6 @@
             localStorage.setItem('safestage_custom_venues', JSON.stringify(filtered));
             adminEditor.editingVenueId = id;
 
-            // Link any existing unmapped reports for this venue name to the newly created map
             state.reports.forEach(r => {
                 if (!r.venueId && r.venueName.toLowerCase() === name.toLowerCase()) {
                     r.venueId = id;
@@ -2390,7 +2594,8 @@
         if (state.isAdminAuthenticated) {
             document.getElementById('nav-admin').classList.remove('hidden');
         }
-        document.getElementById('event-date-input').valueAsDate = new Date();
+        const dateInput = document.getElementById('event-date-input');
+        if (dateInput) dateInput.valueAsDate = new Date();
         navigateTo('home');
     </script>
 </body>
